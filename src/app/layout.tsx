@@ -1,0 +1,39 @@
+import { Suspense } from 'react';
+import type { Metadata, Viewport } from 'next';
+import { Roboto } from 'next/font/google';
+import { AppProviders } from '@/components/providers/app-providers';
+import './globals.css';
+
+/** Same typeface as the Angular app (Angular Material typography). */
+const roboto = Roboto({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-roboto', display: 'swap' });
+
+export const metadata: Metadata = {
+  title: {
+    default: 'Online Shopping Site for Mobiles, Electronics, Furniture, Grocery, Lifestyle, Books & More. Best Offers! | Pantheia',
+    template: '%s | Pantheia',
+  },
+  description:
+    "Panama's biggest online store for Mobiles, Fashion (Clothes/Shoes), Electronics, Home Appliances, Books, Home, Furniture, Grocery, Jewelry, Sporting goods, Beauty & Personal Care and more!",
+  keywords: ['Online Shopping', 'Online Shopping Store', 'Buy Online', 'Shop Online', 'Pantheia'],
+  other: { google: 'notranslate' },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+  return (
+    // translate="no": the site has its own English/Spanish switch, and browser
+    // translation (Chrome/Google Translate) rewrites text React owns, breaking hydration.
+    <html lang="en" translate="no" className={roboto.variable}>
+      <body>
+        {/* Providers read cookies (request-time data), so they stream inside this boundary. */}
+        <Suspense>
+          <AppProviders>{children}</AppProviders>
+        </Suspense>
+      </body>
+    </html>
+  );
+}
