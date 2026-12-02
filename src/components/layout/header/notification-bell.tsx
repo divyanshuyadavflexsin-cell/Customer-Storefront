@@ -12,6 +12,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { ROUTES } from '@/config/routes';
 import { useSession } from '@/features/auth/session-provider';
 import { groupNotifications, type AppNotification } from '@/features/notifications/api';
+import { PushNotifier } from '@/features/notifications/components/push-notifier';
 import { useMarkNotificationsSeen, useNotifications } from '@/features/notifications/hooks';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/cn';
@@ -46,6 +47,7 @@ export function NotificationBell() {
 
   return (
     <>
+      {session && <PushNotifier />}
       <button
         type="button"
         onClick={toggle}

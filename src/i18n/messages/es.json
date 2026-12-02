@@ -1055,5 +1055,22 @@
   "successfully deleted": "eliminada correctamente",
   "Low": "Baja",
   "Medium": "Media",
-  "High": "Alta"
+  "High": "Alta",
+  "Default Language": "Idioma predeterminado",
+  "English - EN": "English - EN",
+  "Español - ES": "Español - ES",
+  "Get a pop-up on this device when you have a new Pantheia notification, while the site is open.": "Reciba un aviso emergente en este dispositivo cuando tenga una nueva notificación de Pantheia, mientras el sitio esté abierto.",
+  "Language Settings": "Configuración de idioma",
+  "Language updated": "Idioma actualizado",
+  "Notification": "Notificación",
+  "Notification Settings": "Configuración de notificaciones",
+  "Notifications Settings": "Configuración de notificaciones",
+  "Notifications are blocked for this site. Allow them in your browser settings and try again.": "Las notificaciones están bloqueadas para este sitio. Permítalas en la configuración de su navegador e inténtelo de nuevo.",
+  "Push Notifications": "Notificaciones push",
+  "Push notifications turned off": "Notificaciones push desactivadas",
+  "Push notifications turned on": "Notificaciones push activadas",
+  "Select your language": "Seleccione su idioma",
+  "Settings Topics": "Temas de configuración",
+  "This browser doesn't support notifications.": "Este navegador no admite notificaciones.",
+  "You'll see new notifications here.": "Verá las nuevas notificaciones aquí."
 }

@@ -9,12 +9,14 @@ export const notificationKeys = {
   feed: (userId: string) => [...notificationKeys.all, 'feed', userId] as const,
 };
 
-export function useNotifications() {
+/** `refetchInterval` keeps the list fresh (used while push notifications are on). */
+export function useNotifications({ refetchInterval = false }: { refetchInterval?: number | false } = {}) {
   const { session } = useSession();
   return useQuery({
     queryKey: notificationKeys.feed(session?.userId ?? 'anonymous'),
     queryFn: () => notificationsApi.list(session!.userId),
     enabled: session !== null,
+    refetchInterval,
   });
 }
 

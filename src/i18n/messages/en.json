@@ -948,5 +948,22 @@
   "successfully deleted": "successfully deleted",
   "Low": "Low",
   "Medium": "Medium",
-  "High": "High"
+  "High": "High",
+  "Default Language": "Default Language",
+  "English - EN": "English - EN",
+  "Español - ES": "Español - ES",
+  "Get a pop-up on this device when you have a new Pantheia notification, while the site is open.": "Get a pop-up on this device when you have a new Pantheia notification, while the site is open.",
+  "Language Settings": "Language Settings",
+  "Language updated": "Language updated",
+  "Notification": "Notification",
+  "Notification Settings": "Notification Settings",
+  "Notifications Settings": "Notifications Settings",
+  "Notifications are blocked for this site. Allow them in your browser settings and try again.": "Notifications are blocked for this site. Allow them in your browser settings and try again.",
+  "Push Notifications": "Push Notifications",
+  "Push notifications turned off": "Push notifications turned off",
+  "Push notifications turned on": "Push notifications turned on",
+  "Select your language": "Select your language",
+  "Settings Topics": "Settings Topics",
+  "This browser doesn't support notifications.": "This browser doesn't support notifications.",
+  "You'll see new notifications here.": "You'll see new notifications here."
 }
