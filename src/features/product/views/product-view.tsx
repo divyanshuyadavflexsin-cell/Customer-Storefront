@@ -83,7 +83,7 @@ function ShareLinks({ url, title, image }: { url: string; title: string; image?:
           rel="noopener noreferrer"
           aria-label={link.label}
           title={link.label}
-          className="mx-[5px] inline-flex align-middle text-black"
+          className="mx-[5px] inline-flex align-middle text-black max-lg:mx-0 max-lg:p-1.5"
         >
           {link.icon}
         </a>

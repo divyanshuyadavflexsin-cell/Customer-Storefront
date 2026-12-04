@@ -134,6 +134,30 @@
     opacity: 1;
   }
 }
+/* Recurring Orders (Angular: membership-orders memFadeUp / mcdGrow / csDraw). */
+@keyframes mem-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes mcd-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes cs-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 @keyframes lb-slide-in-left {
   from {
     transform: translateX(-60px);

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from 'react';
 import Image from 'next/image';
-import { ChevronLeft, Star } from 'lucide-react';
+import { ChevronDown, ChevronLeft, SlidersHorizontal, Star } from 'lucide-react';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/cn';
 import { titleCase } from '@/lib/format';
@@ -56,12 +56,12 @@ export function FilterSection({
 
 function Option({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <li className="mb-[5px]">
+    <li className="mb-[5px] max-lg:mb-0">
       <button
         type="button"
         onClick={onClick}
         aria-pressed={active}
-        className={cn('flex cursor-pointer items-center text-left hover:text-brand-orange', active && 'font-bold')}
+        className={cn('flex cursor-pointer items-center text-left hover:text-brand-orange max-lg:min-h-10 max-lg:w-full', active && 'font-bold')}
       >
         {children}
       </button>
@@ -116,7 +116,10 @@ function PriceFilter({ filters }: { filters: Filters }) {
             className="h-[50px] w-[31%] [appearance:textfield] rounded-[2.5px] border border-[#ced4da] bg-white p-3 text-base text-[#495057] [&::-webkit-inner-spin-button]:appearance-none"
           />
         ))}
-        <button type="submit" className="cursor-pointer rounded-[3px] bg-brand-orange px-2.5 py-[3px] text-sm text-white">
+        <button
+          type="submit"
+          className="cursor-pointer rounded-[3px] bg-brand-orange px-2.5 py-[3px] text-sm text-white max-lg:h-[50px] max-lg:px-4 max-lg:font-semibold"
+        >
           {t('GO')}
         </button>
       </form>
@@ -208,13 +211,36 @@ function StoreFilter({ filters, stores }: { filters: Filters; stores: StoreOptio
 export function ListingFilters({ stores, before }: { stores: StoreOption[]; before?: ReactNode }) {
   const t = useT();
   const { filters } = useListingParams();
+  // Phones and tablets: the filters fold behind a button so the products come first (desktop: always shown).
+  const [open, setOpen] = useState(false);
+  const active =
+    (filters.minPrice !== null || filters.maxPrice !== null ? 1 : 0) +
+    (filters.averageRating !== null ? 1 : 0) +
+    (filters.minDiscount !== null ? 1 : 0) +
+    (filters.storeIds.length ? 1 : 0);
   return (
     <aside aria-label={t('Filters')}>
-      {before}
-      <PriceFilter key={`${filters.minPrice}-${filters.maxPrice}`} filters={filters} />
-      <RatingFilter filters={filters} />
-      <DiscountFilter filters={filters} />
-      <StoreFilter filters={filters} stores={stores} />
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls="listing-filters"
+        className="mb-3 flex w-full cursor-pointer items-center justify-between rounded-md border border-[#d5d9d9] bg-white px-4 py-3 text-[15px] font-semibold text-ink shadow-sm lg:hidden"
+      >
+        <span className="flex items-center gap-2">
+          <SlidersHorizontal className="size-4 text-brand-orange" aria-hidden />
+          {t('Filters')}
+          {active > 0 && <span className="grid size-5 place-items-center rounded-full bg-brand-orange text-[11px] font-bold text-white">{active}</span>}
+        </span>
+        <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
+      </button>
+      <div id="listing-filters" className={cn(!open && 'max-lg:hidden', 'max-lg:mb-4')}>
+        {before}
+        <PriceFilter key={`${filters.minPrice}-${filters.maxPrice}`} filters={filters} />
+        <RatingFilter filters={filters} />
+        <DiscountFilter filters={filters} />
+        <StoreFilter filters={filters} stores={stores} />
+      </div>
     </aside>
   );
 }

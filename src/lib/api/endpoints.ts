@@ -146,6 +146,8 @@ export const ENDPOINTS = {
     reorderProducts: 're-order/products',
     recurringSkipNext: 'recurring-order/skip-next',
     recurringCancel: 'recurring-order/cancel',
+    /** POST { order_item_id, recurrence_id, quantity, delivery_option, address_id?, self_pickup?, payment_method_id? } */
+    updateMembership: 'update-membership-subscription',
   },
 
   shoppingList: {

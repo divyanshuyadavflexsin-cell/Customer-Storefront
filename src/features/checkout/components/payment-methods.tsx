@@ -455,7 +455,7 @@ function PaymentMethodsInner({ cards, onPay, busy }: { cards: SavedCard[]; onPay
             {selected && selected !== 'new' && !editing && (
               <button type="button" disabled={busy} onClick={() => void onPay(selected, false)} className={cn(primaryButton, 'mt-3.5')}>
                 {t('Order & Pay')}
-              </button> 
+              </button>
             )}
           </section>
         )}

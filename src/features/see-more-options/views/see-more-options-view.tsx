@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ImageOff, RotateCw } from 'lucide-react';
+import { ChevronDown, ImageOff, RotateCw, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/ui/pagination';
 import { ROUTES } from '@/config/routes';
@@ -200,6 +200,8 @@ export function SeeMoreOptionsView({ id }: { id: string }) {
   };
   const toggleIn = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   const filtered = colors.length > 0 || styles.length > 0 || localFilters;
+  // Phones and tablets: the filters fold behind a button so the results come first.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const clearPrice = () => {
     setMinPrice('');
     setMaxPrice('');
@@ -249,61 +251,77 @@ export function SeeMoreOptionsView({ id }: { id: string }) {
 
       <div className="-mx-[15px] mt-6 flex flex-wrap">
         <aside aria-label={t('Filters')} className="w-full px-[15px] lg:w-1/6">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-bold">{t('Filters')}</h2>
-            {filtered && (
-              <button type="button" onClick={clearAll} className="cursor-pointer text-[13px] text-brand-orange">
-                {t('Clear All')}
-              </button>
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(!filtersOpen)}
+            aria-expanded={filtersOpen}
+            aria-controls="options-filters"
+            className="mb-3 flex w-full cursor-pointer items-center justify-between rounded-md border border-[#d5d9d9] bg-white px-4 py-3 text-[15px] font-semibold text-ink shadow-sm lg:hidden"
+          >
+            <span className="flex items-center gap-2">
+              <SlidersHorizontal className="size-4 text-brand-orange" aria-hidden />
+              {t('Filters')}
+              {filtered && <span className="size-2 rounded-full bg-brand-orange" aria-label={t('Filters applied')} />}
+            </span>
+            <ChevronDown className={cn('size-4 transition-transform', filtersOpen && 'rotate-180')} aria-hidden />
+          </button>
+          <div id="options-filters" className={cn(!filtersOpen && 'max-lg:hidden', 'max-lg:mb-4')}>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-sm font-bold max-lg:sr-only">{t('Filters')}</h2>
+              {filtered && (
+                <button type="button" onClick={clearAll} className="cursor-pointer text-[13px] text-brand-orange max-lg:py-2">
+                  {t('Clear All')}
+                </button>
+              )}
+            </div>
+            {!!data?.colors.length && (
+              <FilterBox title={t('Color')} onClear={colors.length ? () => setList('color', []) : undefined}>
+                <CheckList colors options={data.colors} selected={colors} onToggle={(v) => setList('color', toggleIn(colors, v))} />
+              </FilterBox>
+            )}
+            {!!data?.styles.length && (
+              <FilterBox title={t('Style')} onClear={styles.length ? () => setList('style', []) : undefined}>
+                <CheckList options={data.styles} selected={styles} onToggle={(v) => setList('style', toggleIn(styles, v))} />
+              </FilterBox>
+            )}
+            {brandOptions.length > 0 && (
+              <FilterBox title={t('Brand')} onClear={brands.length ? () => setBrands([]) : undefined}>
+                <CheckList options={brandOptions} selected={brands} onToggle={(v) => setBrands(toggleIn(brands, v))} />
+              </FilterBox>
+            )}
+            {storeOptions.length > 0 && (
+              <FilterBox title={t('Shop by Stores')} onClear={stores.length ? () => setStores([]) : undefined}>
+                <CheckList options={storeOptions} selected={stores} onToggle={(v) => setStores(toggleIn(stores, v))} />
+              </FilterBox>
+            )}
+            {loaded.length > 0 && (
+              <FilterBox title={t('Price')} onClear={minPrice || maxPrice ? clearPrice : undefined}>
+                <div className="flex items-center">
+                  <input
+                    type="number"
+                    min={0}
+                    aria-label={t('Min')}
+                    placeholder={t('Min')}
+                    value={minPrice}
+                    onChange={(event) => setMinPrice(event.target.value)}
+                    className="w-full min-w-0 rounded-[3px] border border-[#d4d5d9] px-1.5 py-1 text-[13px]"
+                  />
+                  <span className="mx-1" aria-hidden>
+                    -
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    aria-label={t('Max')}
+                    placeholder={t('Max')}
+                    value={maxPrice}
+                    onChange={(event) => setMaxPrice(event.target.value)}
+                    className="w-full min-w-0 rounded-[3px] border border-[#d4d5d9] px-1.5 py-1 text-[13px]"
+                  />
+                </div>
+              </FilterBox>
             )}
           </div>
-          {!!data?.colors.length && (
-            <FilterBox title={t('Color')} onClear={colors.length ? () => setList('color', []) : undefined}>
-              <CheckList colors options={data.colors} selected={colors} onToggle={(v) => setList('color', toggleIn(colors, v))} />
-            </FilterBox>
-          )}
-          {!!data?.styles.length && (
-            <FilterBox title={t('Style')} onClear={styles.length ? () => setList('style', []) : undefined}>
-              <CheckList options={data.styles} selected={styles} onToggle={(v) => setList('style', toggleIn(styles, v))} />
-            </FilterBox>
-          )}
-          {brandOptions.length > 0 && (
-            <FilterBox title={t('Brand')} onClear={brands.length ? () => setBrands([]) : undefined}>
-              <CheckList options={brandOptions} selected={brands} onToggle={(v) => setBrands(toggleIn(brands, v))} />
-            </FilterBox>
-          )}
-          {storeOptions.length > 0 && (
-            <FilterBox title={t('Shop by Stores')} onClear={stores.length ? () => setStores([]) : undefined}>
-              <CheckList options={storeOptions} selected={stores} onToggle={(v) => setStores(toggleIn(stores, v))} />
-            </FilterBox>
-          )}
-          {loaded.length > 0 && (
-            <FilterBox title={t('Price')} onClear={minPrice || maxPrice ? clearPrice : undefined}>
-              <div className="flex items-center">
-                <input
-                  type="number"
-                  min={0}
-                  aria-label={t('Min')}
-                  placeholder={t('Min')}
-                  value={minPrice}
-                  onChange={(event) => setMinPrice(event.target.value)}
-                  className="w-full min-w-0 rounded-[3px] border border-[#d4d5d9] px-1.5 py-1 text-[13px]"
-                />
-                <span className="mx-1" aria-hidden>
-                  -
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  aria-label={t('Max')}
-                  placeholder={t('Max')}
-                  value={maxPrice}
-                  onChange={(event) => setMaxPrice(event.target.value)}
-                  className="w-full min-w-0 rounded-[3px] border border-[#d4d5d9] px-1.5 py-1 text-[13px]"
-                />
-              </div>
-            </FilterBox>
-          )}
         </aside>
 
         <div className="w-full min-w-0 px-[15px] lg:w-5/6">

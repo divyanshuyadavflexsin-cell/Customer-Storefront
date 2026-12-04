@@ -144,8 +144,8 @@ export function ProductReviews({ product, level, onLevel }: { product: ProductDe
   const average = Number(product.avg_rating ?? 0);
 
   return (
-    <section aria-labelledby={REVIEWS_ID} className="scroll-mt-24">
-      <h2 id={REVIEWS_ID} className="mt-[15px] mb-4 scroll-mt-24 text-[20px] leading-6">
+    <section aria-labelledby={REVIEWS_ID} className="scroll-mt-24 max-[769px]:scroll-mt-40">
+      <h2 id={REVIEWS_ID} className="mt-[15px] mb-4 scroll-mt-24 text-[20px] leading-6 max-[769px]:scroll-mt-40">
         <strong>{t('Customer Reviews')}</strong>
         {level !== null && (
           <span className="ml-3 inline-flex items-center gap-1.5 rounded-full border border-[#f5831455] bg-[#fff3e0] px-2.5 py-0.5 align-middle text-[13px] font-semibold text-[#f58314]">

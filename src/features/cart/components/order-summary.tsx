@@ -56,7 +56,7 @@ export function OrderSummary({
   const smallRow = compact ? 'py-px text-xs leading-5 font-medium tracking-[0.5px]' : row;
 
   return (
-    <div ref={ref} className="scroll-mt-24 rounded-[3px] border border-[#e4e4e4] shadow-[0_0_4px_1px_#f5f5f5]">
+    <div ref={ref} className="scroll-mt-24 rounded-[3px] max-[769px]:scroll-mt-40 border border-[#e4e4e4] shadow-[0_0_4px_1px_#f5f5f5]">
       <h2 className={cn('border-b border-[#e0dfdf] p-2.5 tracking-[0.5px]', compact ? 'text-base/7 font-medium' : 'text-sm/7 font-semibold')}>
         {t('Order Details')}
       </h2>

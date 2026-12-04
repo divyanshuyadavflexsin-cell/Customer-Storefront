@@ -265,7 +265,7 @@ export function ListDetailView({ listId }: { listId: number }) {
                   drag.draggingId === item.product_id && 'z-10 bg-[#f7f7f7] shadow-lg',
                 )}
               >
-                <label className="flex w-9 shrink-0 cursor-pointer items-center justify-center self-stretch">
+                <label className="flex w-9 shrink-0 cursor-pointer items-center justify-center self-stretch max-sm:w-8">
                   <input
                     type="checkbox"
                     checked={!unchecked.has(item.product_id)}
@@ -274,13 +274,13 @@ export function ListDetailView({ listId }: { listId: number }) {
                     className="size-[18px] cursor-pointer accent-brand-orange"
                   />
                 </label>
-                <div className="w-[45px] shrink-0">
+                <div className="w-[45px] shrink-0 max-sm:w-7">
                   {rows.length > 1 && (
                     <button
                       type="button"
                       {...drag.handleProps(item.product_id)}
                       aria-label={`${t('Move')} ${item.product_name} (${t('drag, or use the up and down arrow keys')})`}
-                      className="flex w-[35px] cursor-move touch-none flex-col items-center text-[11px] text-[#dedede] uppercase opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                      className="flex w-[35px] cursor-move touch-none flex-col items-center text-[11px] text-[#dedede] uppercase opacity-0 max-sm:w-7 group-hover/row:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                     >
                       {t('Up')}
                       <span className="relative my-5 block w-full px-0 py-[5px]">

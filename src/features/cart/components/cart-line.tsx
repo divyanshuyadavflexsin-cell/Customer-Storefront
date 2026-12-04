@@ -287,8 +287,8 @@ export function CartLine({ row, strikePrice, busy, onRemove, onQuantity, onToggl
           )}
           <div className="mt-2 mb-1 max-w-[280px]">
             <p className="mb-1.5 font-medium text-[#0f1111]">{t('Quantity')}</p>
-            <div className="flex items-stretch gap-2.5">
-              <div className="flex h-9 max-w-[150px] min-w-[120px] flex-auto">
+            <div className="flex items-stretch gap-2.5 max-[480px]:flex-wrap">
+              <div className="flex h-9 max-w-[150px] min-w-[120px] flex-auto max-[480px]:h-10">
                 <button
                   type="button"
                   onClick={() => change(quantity - 1)}

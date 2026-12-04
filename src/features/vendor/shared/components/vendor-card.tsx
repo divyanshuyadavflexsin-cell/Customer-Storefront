@@ -4,7 +4,7 @@ import Image from 'next/image';
 /** Logo + navy heading + bordered body used by every vendor sign-up screen. */
 export function VendorCard({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
-    <div className="mx-auto my-5 w-full max-w-[650px] text-sm leading-5 text-text">
+    <div className="mx-auto my-5 w-full max-w-[650px] text-sm leading-5 text-text max-sm:my-3">
       <div className="text-center">
         <Image
           src="/images/logo-2.png"
@@ -13,7 +13,7 @@ export function VendorCard({ title, children }: { title: ReactNode; children: Re
           height={123}
           loading="eager"
           // Nudged left so the wing doesn't make the logo look off-centre.
-          className="mr-[10%] inline-block h-auto w-[254px]"
+          className="mr-[10%] inline-block h-auto w-[254px] max-sm:w-[170px]"
         />
       </div>
       <div className="mt-[15px] bg-brand-navy p-[15px]">

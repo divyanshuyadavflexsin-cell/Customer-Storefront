@@ -51,19 +51,19 @@ export function ProductCard({ product, bestSeller, priority, details }: ProductC
   // Layout and colours follow Angular's _prBox / cartFiller-base-* styles.
   return (
     <article className="group relative h-full overflow-hidden rounded-[3px] border border-[#e2e2e2] bg-white text-[15px] transition-shadow hover:shadow-[0_2px_16px_4px_rgb(40_44_63/7%)]">
-      <Link href={ROUTES.product(product.slug)} className="block h-full p-5">
+      <Link href={ROUTES.product(product.slug)} className="block h-full p-5 max-[480px]:p-2.5 max-[480px]:pt-5">
         {bestSeller && (
           <span className="absolute top-0 left-0 z-10 bg-[#346186] px-2.5 py-[3px] text-[10px] leading-5 font-medium text-white">{t('Best Sellers')}</span>
         )}
 
-        <div className="relative h-[177px] overflow-hidden">
+        <div className="relative h-[177px] overflow-hidden max-[480px]:h-[130px]">
           {image ? (
             <Image
               src={image}
               alt={name}
               fill
               loading={priority ? 'eager' : undefined}
-              sizes="(min-width: 768px) 23vw, (min-width: 481px) 23vw, 100vw"
+              sizes="(min-width: 768px) 23vw, (min-width: 481px) 23vw, 45vw"
               className="translate-y-2.5 object-contain transition-transform duration-[400ms] ease-in-out group-hover:translate-y-0"
               onError={() => setImageFailed(true)}
             />
@@ -74,7 +74,7 @@ export function ProductCard({ product, bestSeller, priority, details }: ProductC
           )}
         </div>
 
-        <div className="relative z-[2] bg-white px-2.5 pt-2.5 text-center">
+        <div className="relative z-[2] bg-white px-2.5 pt-2.5 text-center max-[480px]:px-0">
           <span className="inline-flex items-center">
             <span className="inline-flex items-center rounded-[10px] bg-[#1e90ff] py-0.5 pr-1 pl-1.5 text-xs leading-normal font-medium text-white">
               {product.avg_rating || 0}
@@ -86,9 +86,9 @@ export function ProductCard({ product, bestSeller, priority, details }: ProductC
             </span>
           </span>
 
-          <h3 className="mt-2.5 truncate text-base leading-5 font-normal text-text">{name}</h3>
+          <h3 className="mt-2.5 truncate text-base leading-5 font-normal text-text max-[480px]:mt-2 max-[480px]:text-sm">{name}</h3>
 
-          <p className="my-[5px] truncate">
+          <p className="my-[5px] truncate max-[480px]:text-sm">
             <span className="pr-[5px] font-medium text-[#282c3f]">{current}</span>
             {original && (
               <span className="text-[#bfc0c6] line-through">

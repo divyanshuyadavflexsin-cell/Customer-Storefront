@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { ChevronDown, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
 import { LocationDrawer } from '@/features/location/components/location-drawer';
@@ -80,6 +81,19 @@ export function SiteHeader() {
 
           <SearchBar className="mx-[3px] mt-2.5 basis-full min-[481px]:mx-0 min-[481px]:mt-0 min-[481px]:ml-10 min-[481px]:min-w-0 min-[481px]:basis-auto min-[481px]:flex-1 min-[770px]:ml-[13px]" />
         </div>
+        {/* Below 770px the city button is hidden: a slim "Deliver to" bar opens the same location picker. */}
+        <button
+          type="button"
+          onClick={() => setPanel('location')}
+          aria-label={`${t('Choose location')}: ${city}`}
+          className="flex w-full cursor-pointer items-center gap-1.5 bg-[#153450] px-3 py-2 text-left text-[13px] text-white/85 min-[770px]:hidden"
+        >
+          <MapPin className="size-4 shrink-0 text-brand-orange" aria-hidden />
+          <span className="truncate">
+            {t('Deliver to')} <strong className="font-semibold text-white">{city}</strong>
+          </span>
+          <ChevronDown className="ml-auto size-4 shrink-0 text-white/70" aria-hidden />
+        </button>
       </header>
 
       <LeftSidebar open={panel === 'menu'} onClose={close} />

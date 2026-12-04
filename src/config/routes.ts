@@ -26,6 +26,17 @@ export const ROUTES = {
   orders: '/order',
   ordersHistory: '/order/orders-history',
   reorder: '/order/reorder',
+  openOrders: '/order/open-orders',
+  closedOrders: '/order/closed-orders',
+  cancelledOrders: '/order/cancelled-orders',
+  /** "Recurring Orders": subscriptions (Angular path). */
+  membershipOrders: '/order/membership-orders',
+  /** Angular path for the "Reviewed Products" tab. */
+  reviewedProducts: '/order/review',
+  /** Angular: /order/orderSearch/:query */
+  orderSearch: (query: string) => `/order/orderSearch/${query ? encodeURIComponent(query) : ''}`,
+  /** One order; `itemId` picks which product line is selected. */
+  orderDetails: (orderId: string, itemId?: number) => `/order/order-details?order_id=${encodeURIComponent(orderId)}${itemId ? `&item_id=${itemId}` : ''}`,
   shoppingList: '/shopping-list',
   shoppingListDetail: (id: number) => `/shopping-list/${id}`,
   /** Read-only view of someone's list (Angular: shared-shopping-list/:id/:name). */

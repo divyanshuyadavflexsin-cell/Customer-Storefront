@@ -8,7 +8,7 @@ import { ROUTES } from '@/config/routes';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/cn';
 
-type Section = 'profile' | 'address' | 'payment' | 'following';
+type Section = 'profile' | 'address' | 'payment' | 'following' | 'orders';
 
 /** Which left-bar entry is active and the page heading, from the URL. */
 function sectionOf(pathname: string): { section: Section | null; title: string } {
@@ -38,11 +38,12 @@ function Icon({ name, active, hover = true }: { name: string; active?: boolean; 
   );
 }
 
-function LeftBar({ section }: { section: Section | null }) {
+/** The My Account left bar (Angular: app-left-bar); also beside the order pages. */
+export function LeftBar({ section }: { section: Section | null }) {
   const t = useT();
   const { signOut, pending } = useSignOut();
   const accountLinks: { href: string; label: string; icon: string; key?: Section; hover?: boolean }[] = [
-    { href: ROUTES.ordersHistory, label: 'My Orders', icon: 'icon11' },
+    { href: ROUTES.ordersHistory, label: 'My Orders', icon: 'icon11', key: 'orders' },
     { href: ROUTES.editProfile, label: 'My Profile', icon: 'icon12', key: 'profile' },
     { href: ROUTES.myAddress, label: 'My Address', icon: 'icon13', key: 'address' },
     { href: ROUTES.paymentMethods, label: 'Payment Methods', icon: 'icon14', key: 'payment' },
@@ -54,7 +55,29 @@ function LeftBar({ section }: { section: Section | null }) {
 
   return (
     <nav aria-label={t('My Account')}>
-      <div className={box}>
+      {/* Phones and tablets: a swipeable row of pills instead of the two boxes (Help & Settings stay in the ☰ menu). */}
+      <ul className="-mx-[15px] flex snap-x gap-2 overflow-x-auto scroll-px-[15px] px-[15px] pb-1 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
+        {accountLinks.map((link) => {
+          const active = link.key !== undefined && link.key === section;
+          return (
+            <li key={link.href} className="shrink-0 snap-start">
+              <Link
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap hover:no-underline',
+                  active ? 'border-[#346186] bg-[#346186] text-white hover:text-white' : 'border-[#d5d9d9] bg-white text-[#393939] hover:text-[#346186]',
+                )}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- 21px static icons */}
+                <img src={`/images/account/${link.icon}.png`} alt="" className={cn('size-[18px] object-contain', active && 'brightness-0 invert')} />
+                {t(link.label)}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <div className={cn(box, 'max-lg:hidden')}>
         <h2 className={heading}>{t('Account')}</h2>
         <ul>
           {accountLinks.map((link) => {
@@ -70,7 +93,7 @@ function LeftBar({ section }: { section: Section | null }) {
           })}
         </ul>
       </div>
-      <div className={cn(box, 'mt-4')}>
+      <div className={cn(box, 'mt-4 max-lg:hidden')}>
         <h2 className={heading}>{t('Help & Settings')}</h2>
         <ul>
           <li>
@@ -115,7 +138,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
         <h1 className="mb-5 text-[17px] leading-6 font-semibold">{t(title)}</h1>
         {/* Bootstrap row: col-12 col-lg-3 + col-12 col-lg-9. */}
         <div className="-mx-[15px] flex flex-wrap">
-          <div className="w-full px-[15px] max-lg:mb-6 lg:w-1/4">
+          <div className="w-full px-[15px] max-lg:mb-4 lg:w-1/4">
             <LeftBar section={section} />
           </div>
           <div className="w-full min-w-0 px-[15px] lg:w-3/4">{children}</div>

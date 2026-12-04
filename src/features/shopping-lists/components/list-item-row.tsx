@@ -52,12 +52,12 @@ export function ListItemRow({ item, onEditNotes, onRemove, onShowStore }: ListIt
     );
 
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3 p-4">
+    <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3 p-4 max-sm:py-3.5 max-sm:pr-3 max-sm:pl-1">
       {addToCart.isPending && <LoaderOverlay />}
 
       <div className="flex min-w-0 flex-1 items-start">
-        <Link href={href} tabIndex={-1} aria-hidden className="mr-4 shrink-0">
-          <ItemImage src={storageImageUrl(item.featured_image_name)} alt="" className="size-[100px] border-[#e8e8e8] bg-[#fafafa] p-0" />
+        <Link href={href} tabIndex={-1} aria-hidden className="mr-4 shrink-0 max-sm:mr-3">
+          <ItemImage src={storageImageUrl(item.featured_image_name)} alt="" className="size-[100px] border-[#e8e8e8] bg-[#fafafa] p-0 max-sm:size-20" />
         </Link>
 
         <div className="min-w-0 flex-1">

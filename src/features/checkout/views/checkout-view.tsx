@@ -73,20 +73,40 @@ function Step({
 function Stepper({ steps }: { steps: { label: string; active: boolean; done?: boolean }[] }) {
   const t = useT();
   return (
-    <div className="mb-[30px] rounded border border-[#e7e7e7] p-[15px]">
-      <ol className="flex flex-wrap items-center justify-center gap-y-2.5" aria-label={t('Checkout steps')}>
+    <div className="mb-[30px] rounded border border-[#e7e7e7] p-[15px] max-sm:mb-5 max-sm:px-2 max-sm:py-3">
+      {/* Phones: one evenly spaced row, labels under the numbers, joined by a line. */}
+      <ol
+        className="flex flex-wrap items-center justify-center gap-y-2.5 max-sm:flex-nowrap max-sm:items-start max-sm:justify-between"
+        aria-label={t('Checkout steps')}
+      >
         {steps.map((step, i) => (
-          <li key={step.label} className="flex shrink-0 items-center">
-            <span className="flex items-center gap-1.5">
+          <li key={step.label} className="relative flex shrink-0 items-center max-sm:flex-1 max-sm:justify-center">
+            {i < steps.length - 1 && (
               <span
                 className={cn(
-                  'grid size-[30px] place-items-center rounded-full text-[13px] font-semibold text-white',
+                  'absolute top-[15px] left-1/2 hidden h-[3px] w-full max-sm:block',
+                  step.active && steps[i + 1].active ? 'bg-[#69d873]' : 'bg-[#d6d6d6]',
+                )}
+                aria-hidden
+              />
+            )}
+            <span className="flex items-center gap-1.5 max-sm:relative max-sm:flex-col max-sm:gap-1">
+              <span
+                className={cn(
+                  'grid size-[30px] place-items-center rounded-full text-[13px] font-semibold text-white max-sm:ring-4 max-sm:ring-white',
                   step.active ? 'bg-[#69d873]' : 'bg-[#959595]',
                 )}
               >
                 {step.done ? <Image src="/images/icons/tick.svg" alt="" width={14} height={14} /> : i + 1}
               </span>
-              <span className={cn('text-xs font-bold tracking-[0.5px]', step.active ? 'text-[#69d873]' : 'text-[#959595]')}>{t(step.label)}</span>
+              <span
+                className={cn(
+                  'text-xs font-bold tracking-[0.5px] max-sm:text-[10.5px] max-sm:tracking-normal',
+                  step.active ? 'text-[#69d873]' : 'text-[#959595]',
+                )}
+              >
+                {t(step.label)}
+              </span>
             </span>
             {i < steps.length - 1 && (
               <span className={cn('mx-2 h-[5px] w-[60px] rounded-[3px] max-sm:hidden', step.active ? 'bg-[#69d873]' : 'bg-[#959595]')} aria-hidden />
