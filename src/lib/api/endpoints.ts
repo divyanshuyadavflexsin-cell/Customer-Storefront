@@ -169,15 +169,15 @@ export const ENDPOINTS = {
   vendor: {
     /** POST { email } -> mail_exists 0 (new), 1 (unverified, OTP sent) or 2 (taken). */
     verifyEmail: 'verify_email',
-    panamaSignup: 'supplier/signup',
-    panamaSaveDetails: 'supplier/save_user_details',
-    panamaRegister: 'supplier/panama_signup',
+    panamaSignup: 'vendor/signup',
+    panamaSaveDetails: 'vendor/save_user_details',
+    panamaRegister: 'vendor/panama_signup',
     panamaWebRegister: 'vendor-signup-panama-web',
     /** POST { email } -> the saved registration (both marketplaces). */
     signupDetails: 'vendor-signup-details',
-    panamaSavedDetails: 'supplier/panama/user_details',
-    indiaSaveDetails: 'supplier/india/save_user_details',
-    indiaSavedDetails: 'supplier/india/user_details',
+    panamaSavedDetails: 'vendor/panama/user_details',
+    indiaSaveDetails: 'vendor/india/save_user_details',
+    indiaSavedDetails: 'vendor/india/user_details',
     indiaWebRegister: 'vendor-signup-india-web',
     verifyLegalName: 'vendor-legal-name/verify',
     uploadDocument: 'vendor-document-upload',
