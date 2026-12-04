@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { APIProvider, Map, Marker, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import { useQueryClient } from '@tanstack/react-query';
 import { MapPin } from 'lucide-react';
@@ -53,20 +53,38 @@ function PickerBody({ onDone }: { onDone: () => void }) {
     if (!geocoder) return null;
     try {
       const { results } = await geocoder.geocode(request);
-      const result = results[0];
-      if (!result) return null;
-      const point = position ?? result.geometry.location.toJSON();
-      return toUserLocation(result, point, draft);
+      if (!results[0]) return null;
+      const point = position ?? results[0].geometry.location.toJSON();
+      return toUserLocation(results, point, draft);
     } catch {
       void notify.error(t('We could not find that place. Please try another one.'));
       return null;
     }
   };
 
+  /** The place lookup still running, so Save can wait for the new city instead of saving the old one. */
+  const pending = useRef<Promise<UserLocation | null> | null>(null);
+  const [resolving, setResolving] = useState(false);
+  const track = async (lookup: Promise<UserLocation | null>) => {
+    pending.current = lookup;
+    setResolving(true);
+    const next = await lookup;
+    // A later pick replaces this one.
+    if (pending.current !== lookup) return null;
+    pending.current = null;
+    setResolving(false);
+    if (next) setDraft(next);
+    return next;
+  };
+
   const moveTo = async (position: { lat: number; lng: number }) => {
     setDraft((current) => ({ ...current, ...position }));
-    const next = await resolve({ location: position }, position);
-    if (next) setDraft(next);
+    await track(resolve({ location: position }, position));
+  };
+
+  const onSave = async () => {
+    const next = pending.current ? await track(pending.current) : null;
+    save(next ?? draft);
   };
 
   const useMyLocation = async () => {
@@ -106,13 +124,7 @@ function PickerBody({ onDone }: { onDone: () => void }) {
 
         {/* Own row above the map, aligned with the buttons (Angular's box inside the map never showed). */}
         <div className="relative z-10 mt-2.5">
-          <PlaceSearch
-            placeholder={t('Type your city or pincode')}
-            onSelect={async (placeId) => {
-              const next = await resolve({ placeId });
-              if (next) setDraft(next);
-            }}
-          />
+          <PlaceSearch placeholder={t('Type your city or pincode')} onSelect={(placeId) => void track(resolve({ placeId }))} />
         </div>
         <div className="relative mt-2.5 min-h-[240px] flex-1">
           <div className="size-full">
@@ -141,13 +153,15 @@ function PickerBody({ onDone }: { onDone: () => void }) {
           </div>
         </div>
 
-        <p className="sr-only" aria-live="polite">
-          {[draft.city, draft.country].filter(Boolean).join(', ')}
+        {/* The chosen place, so it's clear what Save will store. */}
+        <p className="mt-2 flex items-center gap-1.5 text-sm text-[#333]" aria-live="polite">
+          <MapPin className="size-4 shrink-0 text-brand-orange" aria-hidden />
+          {resolving ? t('Finding place…') : [draft.city, draft.country].filter(Boolean).join(', ')}
         </p>
       </div>
 
       <div className="bg-white px-4 py-2">
-        <Button variant="link" className={blueButton} onClick={() => save(draft)}>
+        <Button variant="link" className={blueButton} loading={resolving} onClick={() => void onSave()}>
           {t('Save Location')}
         </Button>
       </div>

@@ -41,7 +41,7 @@ function VerifyEmailForm({ data }: { data: VerifyEmailToken }) {
   const langParam = searchParams.get('lang');
   useEffect(() => {
     if (isLanguage(langParam) && langParam !== language) {
-      setLanguage(langParam);
+      void setLanguage(langParam);
     }
   }, [langParam, language, setLanguage]);
 

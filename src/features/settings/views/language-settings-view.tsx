@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Select } from '@/components/ui/input';
 import type { Language } from '@/i18n/config';
 import { useI18n } from '@/i18n/i18n-provider';
-import { MESSAGES } from '@/i18n/messages';
 import { notify } from '@/lib/notify';
 import { SettingsPanel } from '../components/settings-shell';
 
@@ -24,10 +23,10 @@ export function LanguageSettingsView() {
   const [choice, setChoice] = useState<Language>(language);
   const current = OPTIONS.find((option) => option.code === language) ?? OPTIONS[0];
 
-  const onSave = () => {
-    if (choice !== language) setLanguage(choice);
+  const onSave = async () => {
     // In the new language, since the page switches with it.
-    void notify.toast(MESSAGES[choice]['Language updated'] ?? 'Language updated');
+    const done = choice === language ? t('Language updated') : ((await setLanguage(choice))['Language updated'] ?? 'Language updated');
+    void notify.toast(done);
   };
 
   return (
@@ -58,7 +57,7 @@ export function LanguageSettingsView() {
           </button>
           <button
             type="button"
-            onClick={onSave}
+            onClick={() => void onSave()}
             className="cursor-pointer rounded-[2.5px] bg-linear-to-t from-brand-orange-dark to-brand-orange-light px-2.5 py-1 text-sm font-semibold text-white hover:from-brand-orange hover:to-brand-orange"
           >
             {t('Save Changes')}

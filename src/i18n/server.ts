@@ -2,7 +2,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { COOKIE_KEYS, cookieName } from '@/config/storage-keys';
 import { toLanguage, type Language } from './config';
-import { MESSAGES } from './messages';
+import { loadMessages } from './messages';
 
 /** Request-time read: call from inside a <Suspense> boundary. */
 export async function getServerLanguage(): Promise<Language> {
@@ -12,6 +12,6 @@ export async function getServerLanguage(): Promise<Language> {
 
 /** `t` for Server Components. */
 export async function getServerT() {
-  const messages = MESSAGES[await getServerLanguage()];
+  const messages = await loadMessages(await getServerLanguage());
   return (key: string) => messages[key] ?? key;
 }

@@ -32,7 +32,7 @@ export function LanguageMenu() {
         label: LABELS[code].full,
         selected: code === language,
         onSelect: () => {
-          if (code !== language) setLanguage(code);
+          if (code !== language) void setLanguage(code);
         },
       }))}
     />

@@ -24,4 +24,6 @@ export const env = {
   algoliaSearchKey: process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_KEY?.trim() ?? '',
   /** Stripe publishable key (pk_...); card payment is unavailable without it. */
   stripePublishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim() ?? '',
+  /** Optional public address of this site (e.g. https://pantheia.com): used by robots.txt, the sitemap and share previews. */
+  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? '').replace(/\/+$/, ''),
 } as const;

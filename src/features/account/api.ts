@@ -3,6 +3,7 @@ import { api } from '@/lib/api/client';
 import { ENDPOINTS } from '@/lib/api/endpoints';
 import type { ApiResponse } from '@/lib/api/types';
 import { uploadStoreDocument } from '@/lib/api/upload';
+import { storageImageUrl } from '@/features/products/utils';
 
 /** Fields the UI reads from `my_profile`. The API returns more. */
 export interface Profile {
@@ -125,10 +126,7 @@ export function profileInitial(profile: Profile | undefined) {
 
 export const followedStoreId = (store: FollowedStore) => Number(store.store_id ?? store.id);
 export const followedStoreName = (store: FollowedStore) => store.store_name || store.name || '';
-/** Relative store logos live under the API's store documents folder. */
-const STORE_DOCUMENTS_URL = 'https://api.pantheia.com/storage/store_documents/';
+/** Relative store logos live in the image storage's store documents folder (NEXT_PUBLIC_STORAGE_URL). */
 export function followedStoreLogo(store: FollowedStore) {
-  const logo = store.store_logo || store.logo || store.logo_url || store.image;
-  if (!logo) return null;
-  return /^https?:\/\//.test(logo) ? logo : STORE_DOCUMENTS_URL + logo;
+  return storageImageUrl(store.store_logo || store.logo || store.logo_url || store.image);
 }

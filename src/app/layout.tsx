@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { env } from '@/config/env';
 import type { Metadata, Viewport } from 'next';
 import { Roboto } from 'next/font/google';
 import { AppProviders } from '@/components/providers/app-providers';
@@ -8,6 +9,7 @@ import './globals.css';
 const roboto = Roboto({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-roboto', display: 'swap' });
 
 export const metadata: Metadata = {
+  ...(env.siteUrl && { metadataBase: new URL(env.siteUrl) }),
   title: {
     default: 'Online Shopping Site for Mobiles, Electronics, Furniture, Grocery, Lifestyle, Books & More. Best Offers! | Pantheia',
     template: '%s | Pantheia',
