@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
-import { isLinkableCmsPage } from '@/features/cms/api';
+import { cmsPageKey, isLinkableCmsPage } from '@/features/cms/api';
 import { useCmsPages } from '@/features/cms/hooks';
 import { useT } from '@/i18n/i18n-provider';
 import { SOCIAL_LINKS, STATIC_FOOTER_COLUMNS, type FooterColumn } from './footer-links';
@@ -18,7 +18,7 @@ export function SiteFooter() {
   // "Get to Know Us" is managed in the admin CMS (only served to signed-in users).
   const cmsColumn: FooterColumn = {
     title: 'Get to Know Us',
-    links: cmsPages.filter(isLinkableCmsPage).map((page) => ({ label: page.title, href: ROUTES.cmsPage(page.page) })),
+    links: cmsPages.filter(isLinkableCmsPage).map((page) => ({ label: page.title, href: ROUTES.cmsPage(cmsPageKey(page)) })),
   };
 
   return (

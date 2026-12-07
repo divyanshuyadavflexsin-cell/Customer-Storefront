@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DEFAULT_DIAL_CODE } from '@/data/calling-codes';
+import { isValidPhoneLength } from '@/lib/phone-rules';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MIN_SIGN_UP_AGE = 18;
@@ -58,12 +59,18 @@ export const signUpSchema = z
       .refine((value) => !Number.isNaN(Date.parse(value)) && ageOn(value) >= MIN_SIGN_UP_AGE, `You must be at least ${MIN_SIGN_UP_AGE} years old`),
     email,
     calling_code: z.string().min(1),
-    mobile: z
-      .string()
-      .min(1, 'Please enter Phone Number')
-      .regex(/^\d{6,15}$/, 'Please enter a valid Phone Number'),
+    mobile: z.string().min(1, 'Please enter Phone Number').regex(/^\d+$/, 'Please enter a valid Phone Number'),
     password: strongPassword,
     password_confirmation: z.string().min(1, 'Password confirmation is required'),
+  })
+  // Length depends on the country (Panama: 8 digits). `when` shows it while other fields are still invalid.
+  .refine((v) => isValidPhoneLength(v.calling_code, v.mobile), {
+    path: ['mobile'],
+    message: 'Please enter a valid Phone Number',
+    when: ({ value }) => {
+      const v = value as Partial<Record<'calling_code' | 'mobile', unknown>>;
+      return typeof v.calling_code === 'string' && typeof v.mobile === 'string' && /^\d+$/.test(v.mobile);
+    },
   })
   .refine((v) => v.password === v.password_confirmation, {
     path: ['password_confirmation'],

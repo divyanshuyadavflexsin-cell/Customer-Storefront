@@ -5,8 +5,8 @@ import type { ApiResponse } from '@/lib/api/types';
 /** A CMS page managed from the admin panel (About us, careers, ...). */
 export interface CmsPage {
   id?: number;
-  /** Slug-like key, e.g. "about-us", "footer-content". */
-  page: string;
+  /** Slug-like key, e.g. "about-us", "footer-content". Some admin entries have none. */
+  page: string | null;
   title: string;
   /** HTML from the admin panel. */
   content: string;
@@ -25,6 +25,11 @@ export const cmsApi = {
   list: async () => (await api.get<CmsResponse>(ENDPOINTS.common.cms)).data ?? [],
 };
 
+/** The /cms/:page segment: the page key, or the id for entries saved without one (Angular found pages by title, so those still opened there). */
+export function cmsPageKey(page: CmsPage) {
+  return page.page || String(page.id ?? '');
+}
+
 export function isLinkableCmsPage(page: CmsPage) {
-  return String(page.is_active) === '1' && !!page.title && page.page !== FOOTER_CONTENT_PAGE;
+  return String(page.is_active) === '1' && !!page.title && !!cmsPageKey(page) && page.page !== FOOTER_CONTENT_PAGE;
 }

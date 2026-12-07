@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '@/config/routes';
 import { PhoneInput } from '@/components/form/phone-input';
+import { phoneRule } from '@/lib/phone-rules';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Input, Select } from '@/components/ui/input';
@@ -102,8 +103,12 @@ export function SignUpView() {
                 onChange={field.onChange}
                 onBlur={field.onBlur}
                 dialCode={callingCode}
-                onDialCodeChange={(code) => setValue('calling_code', code)}
-                maxLength={15}
+                onDialCodeChange={(code) => {
+                  setValue('calling_code', code);
+                  // A shorter country cuts the extra digits; recheck once the user has been in the field.
+                  setValue('mobile', field.value.slice(0, phoneRule(code).max), { shouldValidate: fieldState.isTouched });
+                }}
+                maxLength={phoneRule(callingCode).max}
                 placeholder={t('Phone Number')}
               />
             </FormField>

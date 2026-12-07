@@ -8,6 +8,7 @@ import { ROUTES } from '@/config/routes';
 import { useT } from '@/i18n/i18n-provider';
 import { errorMessage } from '@/lib/api/types';
 import { useHydrated } from '@/lib/use-hydrated';
+import { cmsPageKey } from './api';
 import { useCmsPages } from './hooks';
 
 /**
@@ -19,7 +20,7 @@ export function CmsPageView({ page }: { page: string }) {
   const t = useT();
   const hydrated = useHydrated();
   const query = useCmsPages();
-  const cms = query.data?.find((item) => item.page === page && String(item.is_active) === '1');
+  const cms = query.data?.find((item) => cmsPageKey(item) === page && String(item.is_active) === '1');
   // Content comes from the admin panel: strip scripts and event handlers before showing it.
   const html = useMemo(() => (cms ? DOMPurify.sanitize(cms.content, { USE_PROFILES: { html: true } }) : ''), [cms]);
 
