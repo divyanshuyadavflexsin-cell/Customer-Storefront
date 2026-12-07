@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ImageOff, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { env } from '@/config/env';
 import { ROUTES } from '@/config/routes';
 import { useT } from '@/i18n/i18n-provider';
 import { errorMessage } from '@/lib/api/types';
+import { storageImageUrl } from '@/features/products/utils';
 import { titleCase } from '@/lib/format';
 import type { CategoryTile } from '../api';
 import { ListingFilters } from '../components/listing-filters';
@@ -34,15 +34,8 @@ const CATEGORY_RAILS = [
   { key: 'top_rated', title: 'Top Rated' },
 ] as const;
 
-/** `image_name` is a JSON array of paths under /storage/. */
-function tileImage(tile: CategoryTile) {
-  try {
-    const [path] = JSON.parse(tile.image_name ?? '[]') as string[];
-    return path ? new URL(path, new URL('..', env.storageUrl)).toString() : null;
-  } catch {
-    return null;
-  }
-}
+/** The tile's picture: a file in `dir_name` (older data: a JSON array of paths, which storageImageUrl also reads). */
+const tileImage = (tile: CategoryTile) => storageImageUrl(tile.image_name, tile.dir_name);
 
 function SubCategoryTile({ tile }: { tile: CategoryTile }) {
   const [failed, setFailed] = useState(false);

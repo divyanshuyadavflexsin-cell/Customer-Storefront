@@ -46,6 +46,9 @@ export interface FollowedStore {
   logo?: string | null;
   logo_url?: string | null;
   image?: string | null;
+  /** Folder of the logo (e.g. "uploads"), when the API names one. */
+  logo_dir_name?: string | null;
+  dir_name?: string | null;
   /** "2026-10-19 10:28:31" */
   followed_at?: string | null;
 }
@@ -128,5 +131,5 @@ export const followedStoreId = (store: FollowedStore) => Number(store.store_id ?
 export const followedStoreName = (store: FollowedStore) => store.store_name || store.name || '';
 /** Relative store logos live in the image storage's store documents folder (NEXT_PUBLIC_STORAGE_URL). */
 export function followedStoreLogo(store: FollowedStore) {
-  return storageImageUrl(store.store_logo || store.logo || store.logo_url || store.image);
+  return storageImageUrl(store.store_logo || store.logo || store.logo_url || store.image, store.logo_dir_name || store.dir_name);
 }

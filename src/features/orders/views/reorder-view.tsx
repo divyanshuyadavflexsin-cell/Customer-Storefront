@@ -55,7 +55,7 @@ export function ReorderView() {
           {products.map((product) => {
             const href = product.slug ? ROUTES.product(product.slug) : null;
             const rating = Number(product.avg_rating);
-            const image = <ItemImage src={storageImageUrl(product.featured_image_name)} alt="" className="h-[177px] w-full border-0 p-0" />;
+            const image = <ItemImage src={storageImageUrl(product.featured_image_name, product.featured_dir_name)} alt="" className="h-[177px] w-full border-0 p-0" />;
             return (
               <li
                 key={product.product_id}

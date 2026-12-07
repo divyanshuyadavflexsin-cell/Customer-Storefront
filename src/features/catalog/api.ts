@@ -44,9 +44,10 @@ export interface StoreOption {
   store_name: string;
 }
 
-/** "Shop By Category" tile; `image_name` is a JSON array string of paths under /storage/. */
+/** "Shop By Category" tile: `image_name` is a file in `dir_name` (older data: a JSON array string of paths). */
 export interface CategoryTile extends CategoryLink {
   image_name?: string | null;
+  dir_name?: string | null;
 }
 
 interface Paginate {

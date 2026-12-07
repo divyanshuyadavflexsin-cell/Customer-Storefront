@@ -200,7 +200,7 @@ function ListsRail({ products }: { products: ListProduct[] }) {
               <li key={row.product_id}>
                 <RailCard
                   href={ROUTES.product(description.slug)}
-                  image={storageImageUrl(description.featured_image_name)}
+                  image={storageImageUrl(description.featured_image_name, description.featured_dir_name)}
                   name={titleCase(description.product_name)}
                   price={formatPrice(row.product?.price)}
                   rating={row.product?.avg_rating ?? 0}

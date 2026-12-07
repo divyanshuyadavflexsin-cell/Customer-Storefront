@@ -18,7 +18,9 @@ export interface ReviewOrderDetail {
   orderDate?: string;
   custom_order_id?: string;
   status?: string;
-  gallery?: { image_name?: string }[];
+  featured_image_name?: string | null;
+  featured_dir_name?: string | null;
+  gallery?: { image_name?: string; dir_name?: string | null }[];
 }
 
 /** The shopper's earlier review of this product; the form edits it. */

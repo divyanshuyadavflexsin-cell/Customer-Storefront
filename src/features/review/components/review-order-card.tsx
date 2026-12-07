@@ -13,7 +13,10 @@ const orderDate = (value: string | undefined, language: string) => {
 /** Left "Product Details" card: the order line being reviewed. */
 export function ReviewOrderCard({ detail }: { detail: ReviewOrderDetail | null }) {
   const { t, language } = useI18n();
-  const image = storageImageUrl(detail?.gallery?.[0]?.image_name);
+  const first = detail?.gallery?.[0];
+  const image = first?.image_name
+    ? storageImageUrl(first.image_name, first.dir_name || detail?.featured_dir_name)
+    : storageImageUrl(detail?.featured_image_name, detail?.featured_dir_name);
   const rows: [string, string | number | undefined][] = detail
     ? [
         ['Price', `$${detail.price ?? ''}`],

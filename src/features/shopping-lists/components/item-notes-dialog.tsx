@@ -75,7 +75,7 @@ function NotesForm({ listId, item, onDone }: { listId: number; item: ListItem; o
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <div className="mb-4 flex items-center gap-3.5 rounded-md border border-[#e8e8e8] bg-[#fafafa] px-3 py-2.5">
-          <ItemImage src={storageImageUrl(item.featured_image_name)} alt={item.product_name} className="size-[70px] p-0" />
+          <ItemImage src={storageImageUrl(item.featured_image_name, item.featured_dir_name)} alt={item.product_name} className="size-[70px] p-0" />
           <div className="min-w-0">
             <p className="mb-1 text-sm font-semibold wrap-anywhere text-header">{item.product_name}</p>
             <p className="mb-[3px]">

@@ -141,6 +141,7 @@ export interface ReorderProduct {
   product_name: string;
   slug?: string;
   featured_image_name?: string | null;
+  featured_dir_name?: string | null;
   price: string | number;
   discount_price?: string | number | null;
   quantity?: number | string;

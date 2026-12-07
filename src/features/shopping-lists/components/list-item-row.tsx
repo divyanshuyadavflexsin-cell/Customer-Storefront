@@ -57,7 +57,7 @@ export function ListItemRow({ item, onEditNotes, onRemove, onShowStore }: ListIt
 
       <div className="flex min-w-0 flex-1 items-start">
         <Link href={href} tabIndex={-1} aria-hidden className="mr-4 shrink-0 max-sm:mr-3">
-          <ItemImage src={storageImageUrl(item.featured_image_name)} alt="" className="size-[100px] border-[#e8e8e8] bg-[#fafafa] p-0 max-sm:size-20" />
+          <ItemImage src={storageImageUrl(item.featured_image_name, item.featured_dir_name)} alt="" className="size-[100px] border-[#e8e8e8] bg-[#fafafa] p-0 max-sm:size-20" />
         </Link>
 
         <div className="min-w-0 flex-1">

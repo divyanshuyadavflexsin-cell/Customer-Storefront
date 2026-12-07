@@ -73,7 +73,7 @@ export interface ListProduct {
     discount_price?: string | null;
     avg_rating?: number | null;
     added_shopping_list_ids?: string | null;
-    product_description?: { product_id: number; slug: string; product_name: string; featured_image_name?: string | null };
+    product_description?: { product_id: number; slug: string; product_name: string; featured_image_name?: string | null; featured_dir_name?: string | null };
   };
 }
 

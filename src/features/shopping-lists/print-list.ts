@@ -83,7 +83,7 @@ export function printList(listName: string, items: ListItem[], labels: PrintLabe
   const rows = items
     .map((item, i) => {
       const discounted = String(item.discount_price ?? item.price) !== String(item.price);
-      const image = storageImageUrl(item.featured_image_name);
+      const image = storageImageUrl(item.featured_image_name, item.featured_dir_name);
       return `<tr>
         <td class="num">${i + 1}</td>
         <td>${image ? `<img class="img" src="${escape(image)}" alt="" onerror="this.style.display='none'"/>` : ''}</td>

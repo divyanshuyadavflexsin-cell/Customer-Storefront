@@ -17,6 +17,8 @@ export interface ListItem {
   product_name: string;
   slug?: string | null;
   featured_image_name?: string | null;
+  /** Folder of the image (e.g. "uploads"); store_documents when missing. */
+  featured_dir_name?: string | null;
   price: string | number;
   discount_price?: string | number | null;
   quantity?: string | number | null;
