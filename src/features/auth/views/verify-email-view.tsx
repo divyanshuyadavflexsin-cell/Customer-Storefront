@@ -12,6 +12,7 @@ import { isLanguage } from '@/i18n/config';
 import { useI18n } from '@/i18n/i18n-provider';
 import { errorMessage } from '@/lib/api/types';
 import { notify } from '@/lib/notify';
+import { vendorHref } from '@/features/vendor/shared/href';
 import { AuthCard } from '../components/auth-card';
 import { InvalidLinkCard } from '../components/invalid-link-card';
 import { useResendEmailOtp, useVerifyOtp } from '../hooks';
@@ -57,8 +58,7 @@ function VerifyEmailForm({ data }: { data: VerifyEmailToken }) {
         onSuccess: (response) => {
           void notify.success(response.message, t('Success'));
           if (isVendor) {
-            const query = new URLSearchParams({ email: data.email, user_id: String(data.user_id ?? '') });
-            router.push(`${ROUTES.vendorCreateAccount}?${query}`);
+            router.push(vendorHref(ROUTES.vendorCreateAccount, { email: data.email, user_id: data.user_id }));
           } else {
             router.push(withQuery(ROUTES.login));
           }

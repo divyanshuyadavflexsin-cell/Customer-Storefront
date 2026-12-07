@@ -10,6 +10,7 @@ import { errorMessage } from '@/lib/api/types';
 import { notify } from '@/lib/notify';
 import { finalSubmitPayload, type StepFormKeys } from '../schema';
 import { vendorApi } from './api';
+import { readVendorIdentity } from './href';
 import { hasAllDocuments } from './verification';
 import type { Marketplace, RegisterResponse, VendorDetails, VendorDocumentType, VendorQuery } from './types';
 
@@ -22,17 +23,13 @@ const vendorKeys = {
   documents: (userId: string | null) => ['vendor-documents', userId] as const,
 };
 
-/** ?email=&user_id=&tkn= of the sign-up screens. Read inside <Suspense>. */
+/** ?q=(encrypted e-mail + user id)&tkn= of the sign-up screens. Read inside <Suspense>. */
 export function useVendorQuery(): VendorQuery {
   const searchParams = useSearchParams();
-  return useMemo(
-    () => ({
-      email: searchParams.get('email') ?? '',
-      userId: searchParams.get('user_id'),
-      tkn: searchParams.get('tkn'),
-    }),
-    [searchParams],
-  );
+  return useMemo(() => {
+    const { email, user_id } = readVendorIdentity(searchParams);
+    return { email, userId: user_id, tkn: searchParams.get('tkn') };
+  }, [searchParams]);
 }
 
 export function useVerifyVendorEmail() {
