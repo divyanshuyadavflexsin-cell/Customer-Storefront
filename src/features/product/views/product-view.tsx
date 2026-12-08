@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import DOMPurify from 'dompurify';
 import { PackageX, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -167,20 +167,24 @@ function ProductContent({ base }: { base: ProductDetails }) {
   const [listOpen, setListOpen] = useState(false);
   const { data: offers = [], isPending: offersLoading } = useProductOffers(base.product_id);
 
-  // A variant is looked up once every attribute has a value (single-value attributes count as chosen).
+  // The variant API is asked on every pick, with the values chosen so far (single-value attributes count as chosen),
+  // so price, stock and images follow each choice. Angular only asked once every attribute had a value.
   const selection = groups.map((group) => ({
     attribute_id: group.id,
     attribute_value_id: selected[group.id] ?? (group.values.length === 1 ? group.values[0].attribute_value_id : undefined),
   }));
-  const complete = groups.length > 0 && selection.every((item) => item.attribute_value_id !== undefined);
+  const chosen = selection.filter((item): item is { attribute_id: number; attribute_value_id: number } => item.attribute_value_id !== undefined);
+  const complete = groups.length > 0 && chosen.length === groups.length;
   const { data: variant = null } = useQuery({
-    queryKey: ['product', 'variant', base.product_id, selection],
-    queryFn: () => productApi.variant(base.product_id, selection as { attribute_id: number; attribute_value_id: number }[]),
-    enabled: complete,
+    queryKey: ['product', 'variant', base.product_id, chosen],
+    queryFn: () => productApi.variant(base.product_id, chosen),
+    enabled: Object.keys(selected).length > 0 || complete,
+    // Keep showing the last match while the next pick loads, instead of flashing the base product.
+    placeholderData: keepPreviousData,
     staleTime: 60_000,
   });
 
-  const product = withVariant(base, complete ? variant : null);
+  const product = withVariant(base, variant);
   const stock = stockState(product.status, product.total_quantity);
   const overlay = stock.kind === 'unavailable' ? t('Unavailable') : stock.kind === 'out' ? t('Out of stock') : undefined;
   // Angular prints the name as entered.
@@ -249,6 +253,7 @@ function ProductContent({ base }: { base: ProductDetails }) {
           <PurchasePanel
             key={product.product_id}
             product={product}
+            // Only a full selection names the exact variant to put in the cart.
             variantId={complete ? (variant?.id ?? null) : null}
             groups={groups}
             selected={selected}
