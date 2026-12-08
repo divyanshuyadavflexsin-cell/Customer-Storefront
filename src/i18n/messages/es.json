@@ -999,7 +999,6 @@
   "Edit list name": "Editar nombre de la lista",
   "Failed to add some items to cart. Please try again.": "No se pudieron agregar algunos artículos al carrito. Inténtelo de nuevo.",
   "Has": "Tiene",
-  "Image must be smaller than 5 MB": "La imagen debe pesar menos de 5 MB",
   "Item added successfully": "Artículo agregado correctamente",
   "Item rearranged failed": "No se pudo reordenar el artículo",
   "Item rearranged successfully": "Artículo reordenado correctamente",
@@ -1272,5 +1271,8 @@
   "Privacy Policy": "Política de privacidad",
   "Sorry, this page could not be shown. Please try again in a moment.": "Lo sentimos, no se pudo mostrar esta página. Inténtelo de nuevo en un momento.",
   "This page could not be found.": "No se encontró esta página.",
-  "Finding place…": "Buscando lugar…"
+  "Finding place…": "Buscando lugar…",
+  "Image must be smaller than 20 MB": "La imagen debe pesar menos de 20 MB",
+  "Search by image is not available yet.": "La búsqueda por imagen aún no está disponible.",
+  "Search by image (or drop / paste a photo)": "Buscar por imagen (o arrastre / pegue una foto)"
 }

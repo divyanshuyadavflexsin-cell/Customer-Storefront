@@ -9,7 +9,7 @@ import { errorMessage } from '@/lib/api/types';
 import { notify } from '@/lib/notify';
 import { useSetItemNotes } from '../hooks';
 import type { ItemNotes, ListItem } from '../types';
-import { titleCase } from '../utils';
+import { itemPrice, money, titleCase } from '../utils';
 import { ItemImage } from './item-image';
 
 const COMMENT_MAX = 250;
@@ -79,8 +79,8 @@ function NotesForm({ listId, item, onDone }: { listId: number; item: ListItem; o
           <div className="min-w-0">
             <p className="mb-1 text-sm font-semibold wrap-anywhere text-header">{item.product_name}</p>
             <p className="mb-[3px]">
-              <span className="mr-1.5 text-sm font-bold text-[#b12704]">${item.discount_price}</span>
-              {String(item.discount_price) !== String(item.price) && <span className="text-xs text-[#999] line-through">${item.price}</span>}
+              <span className="mr-1.5 text-sm font-bold text-[#b12704]">{money(itemPrice(item).final)}</span>
+              {itemPrice(item).hasDiscount && <span className="text-xs text-[#999] line-through">{money(itemPrice(item).original)}</span>}
             </p>
             <p className="text-xs text-[#666]">
               {t('Sold by')}: {titleCase(item.store_name)}

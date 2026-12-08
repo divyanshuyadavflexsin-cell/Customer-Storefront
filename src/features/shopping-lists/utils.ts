@@ -60,7 +60,20 @@ export function itemNotes(item: ListItem) {
   };
 }
 
-const unitPrice = (item: ListItem) => Number.parseFloat(String(item.discount_price ?? '')) || 0;
+const toAmount = (value: unknown) => Number.parseFloat(String(value ?? '')) || 0;
+
+/**
+ * What an item costs. The API leaves `discount_price` empty for products with
+ * no discount, so fall back to `price` (Angular printed the empty value as "$").
+ */
+export function itemPrice(item: ListItem) {
+  const original = toAmount(item.price);
+  const discounted = toAmount(item.discount_price);
+  const final = discounted > 0 ? discounted : original;
+  return { final, original, hasDiscount: final < original };
+}
+
+const unitPrice = (item: ListItem) => itemPrice(item).final;
 
 /** Angular WishlistComponent.filter: items without a priority go last when sorting by priority. */
 export function sortItems(items: ListItem[], sort: ItemSort) {
@@ -85,8 +98,8 @@ export function sortItems(items: ListItem[], sort: ItemSort) {
 
 /** Totals of the selected items (Angular recalcSelected). */
 export function selectionTotals(items: ListItem[]) {
-  const original = items.reduce((sum, item) => sum + (Number.parseFloat(String(item.price ?? 0)) || 0), 0);
-  const total = items.reduce((sum, item) => sum + (Number.parseFloat(String(item.discount_price || item.price || 0)) || 0), 0);
+  const original = items.reduce((sum, item) => sum + itemPrice(item).original, 0);
+  const total = items.reduce((sum, item) => sum + itemPrice(item).final, 0);
   return { count: items.length, original, total };
 }
 

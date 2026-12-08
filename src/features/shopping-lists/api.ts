@@ -1,3 +1,4 @@
+import { env } from '@/config/env';
 import { api } from '@/lib/api/client';
 import { ENDPOINTS } from '@/lib/api/endpoints';
 import type { ApiResponse } from '@/lib/api/types';
@@ -64,10 +65,11 @@ export const shoppingListApi = {
 
   searchProducts: async (keyword: string) => (await api.get<SearchResponse>(ENDPOINTS.catalog.productSearchList, { keyword })).records ?? [],
 
+  /** Photo search (docs/IMAGE-SEARCH-API.md): best matches first. */
   searchByImage: async (file: File) => {
     const body = new FormData();
     body.append('image', file);
-    return (await api.post<SearchResponse>(ENDPOINTS.catalog.productImageSearch, body)).records ?? [];
+    return (await api.post<SearchResponse>(env.imageSearchUrl || ENDPOINTS.catalog.productImageSearch, body)).records ?? [];
   },
 };
 

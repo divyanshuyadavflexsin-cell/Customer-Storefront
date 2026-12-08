@@ -26,4 +26,6 @@ export const env = {
   stripePublishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim() ?? '',
   /** Optional public address of this site (e.g. https://pantheia.com): used by robots.txt, the sitemap and share previews. */
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? '').replace(/\/+$/, ''),
+  /** Optional full URL of the photo-search service (e.g. the Django matcher). Empty: the main API's product/image-search. */
+  imageSearchUrl: process.env.NEXT_PUBLIC_IMAGE_SEARCH_URL?.trim() ?? '',
 } as const;

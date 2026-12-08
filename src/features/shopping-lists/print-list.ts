@@ -1,6 +1,6 @@
 import { storageImageUrl } from '@/features/products/utils';
 import type { ListItem } from './types';
-import { itemNotes, money, titleCase } from './utils';
+import { itemNotes, itemPrice, money, titleCase } from './utils';
 
 const escape = (value: unknown) =>
   String(value ?? '')
@@ -8,8 +8,6 @@ const escape = (value: unknown) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-
-const amount = (value: unknown) => Number.parseFloat(String(value ?? 0)) || 0;
 
 const STYLES = `
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -79,18 +77,18 @@ function notesHtml(item: ListItem, labels: PrintLabels) {
 export function printList(listName: string, items: ListItem[], labels: PrintLabels, language: string) {
   const date = new Date().toLocaleDateString(language === 'es' ? 'es-PA' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const name = escape(titleCase(listName) || labels.shoppingList);
-  const total = items.reduce((sum, item) => sum + amount(item.discount_price || item.price), 0);
+  const total = items.reduce((sum, item) => sum + itemPrice(item).final, 0);
   const rows = items
     .map((item, i) => {
-      const discounted = String(item.discount_price ?? item.price) !== String(item.price);
+      const cost = itemPrice(item);
       const image = storageImageUrl(item.featured_image_name, item.featured_dir_name);
       return `<tr>
         <td class="num">${i + 1}</td>
         <td>${image ? `<img class="img" src="${escape(image)}" alt="" onerror="this.style.display='none'"/>` : ''}</td>
         <td class="product">${escape(item.product_name)}${notesHtml(item, labels)}</td>
         <td class="store">${escape(titleCase(item.store_name) || '-')}</td>
-        <td class="money">${discounted ? `<s class="orig">${money(amount(item.price))}</s>` : money(amount(item.price))}</td>
-        <td class="money final">${money(amount(item.discount_price ?? item.price))}</td>
+        <td class="money">${cost.hasDiscount ? `<s class="orig">${money(cost.original)}</s>` : money(cost.original)}</td>
+        <td class="money final">${money(cost.final)}</td>
         <td class="qty">${escape(item.quantity || 1)}</td>
       </tr>`;
     })

@@ -892,7 +892,6 @@
   "Edit list name": "Edit list name",
   "Failed to add some items to cart. Please try again.": "Failed to add some items to cart. Please try again.",
   "Has": "Has",
-  "Image must be smaller than 5 MB": "Image must be smaller than 5 MB",
   "Item added successfully": "Item added successfully",
   "Item rearranged failed": "Item rearranged failed",
   "Item rearranged successfully": "Item rearranged successfully",
@@ -1165,5 +1164,8 @@
   "Privacy Policy": "Privacy Policy",
   "Sorry, this page could not be shown. Please try again in a moment.": "Sorry, this page could not be shown. Please try again in a moment.",
   "This page could not be found.": "This page could not be found.",
-  "Finding place…": "Finding place…"
+  "Finding place…": "Finding place…",
+  "Image must be smaller than 20 MB": "Image must be smaller than 20 MB",
+  "Search by image is not available yet.": "Search by image is not available yet.",
+  "Search by image (or drop / paste a photo)": "Search by image (or drop / paste a photo)"
 }

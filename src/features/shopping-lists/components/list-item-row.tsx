@@ -11,7 +11,7 @@ import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/cn';
 import { notify } from '@/lib/notify';
 import type { ListItem } from '../types';
-import { itemNotes, titleCase } from '../utils';
+import { itemNotes, itemPrice, money, titleCase } from '../utils';
 import { ItemImage } from './item-image';
 
 const PRIORITY_STYLE: Record<string, string> = {
@@ -35,6 +35,7 @@ export function ListItemRow({ item, onEditNotes, onRemove, onShowStore }: ListIt
   const href = ROUTES.product(item.slug || String(item.product_id));
   const notes = itemNotes(item);
   const storeAddress = item.store?.store_address?.address_line_1 || null;
+  const cost = itemPrice(item);
 
   const onAddToCart = () =>
     addToCart.mutate(
@@ -57,7 +58,11 @@ export function ListItemRow({ item, onEditNotes, onRemove, onShowStore }: ListIt
 
       <div className="flex min-w-0 flex-1 items-start">
         <Link href={href} tabIndex={-1} aria-hidden className="mr-4 shrink-0 max-sm:mr-3">
-          <ItemImage src={storageImageUrl(item.featured_image_name, item.featured_dir_name)} alt="" className="size-[100px] border-[#e8e8e8] bg-[#fafafa] p-0 max-sm:size-20" />
+          <ItemImage
+            src={storageImageUrl(item.featured_image_name, item.featured_dir_name)}
+            alt=""
+            className="size-[100px] border-[#e8e8e8] bg-[#fafafa] p-0 max-sm:size-20"
+          />
         </Link>
 
         <div className="min-w-0 flex-1">
@@ -108,8 +113,8 @@ export function ListItemRow({ item, onEditNotes, onRemove, onShowStore }: ListIt
           </div>
 
           <p className="mt-2">
-            <span className="mr-2 text-base font-bold text-[#b12704]">${item.discount_price}</span>
-            {String(item.discount_price) !== String(item.price) && <span className="text-[13px] text-[#999] line-through">${item.price}</span>}
+            <span className="mr-2 text-base font-bold text-[#b12704]">{money(cost.final)}</span>
+            {cost.hasDiscount && <span className="text-[13px] text-[#999] line-through">{money(cost.original)}</span>}
           </p>
 
           {(notes.priority !== null || notes.needs !== null || notes.has !== null || notes.comment !== null) && (

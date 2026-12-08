@@ -7,13 +7,16 @@ import { storageImageUrl } from '@/features/products/utils';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/cn';
 import { notify } from '@/lib/notify';
+import { ApiError } from '@/lib/api/types';
+import { shrinkImage } from '@/lib/image-resize';
 import { useDebounced } from '@/lib/use-debounced';
 import { shoppingListApi } from '../api';
 import type { SearchProduct } from '../types';
 import { money, searchProductId, searchProductPrice } from '../utils';
 import { ItemImage } from './item-image';
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** Before shrinking: phone photos are often 5-12 MB; what is uploaded is ~150 KB. */
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 type ImageSearch = { preview: string; status: 'loading' | 'done'; results: SearchProduct[] };
 
@@ -79,7 +82,7 @@ export function AddItemSearch({ listId, productIds, onAdded }: { listId: number;
     if (fileInput.current) fileInput.current.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) return void notify.toast(t('Please choose an image file'), 'error');
-    if (file.size > MAX_IMAGE_BYTES) return void notify.toast(t('Image must be smaller than 5 MB'), 'error');
+    if (file.size > MAX_IMAGE_BYTES) return void notify.toast(t('Image must be smaller than 20 MB'), 'error');
     const run = ++imageRun.current;
     setKeyword('');
     setSelected(null);
@@ -88,14 +91,18 @@ export function AddItemSearch({ listId, productIds, onAdded }: { listId: number;
     const reader = new FileReader();
     reader.onload = () => run === imageRun.current && setImage((prev) => prev && { ...prev, preview: String(reader.result) });
     reader.readAsDataURL(file);
-    shoppingListApi.searchByImage(file).then(
-      (found) => run === imageRun.current && setImage((prev) => prev && { ...prev, status: 'done', results: found }),
-      () => {
-        if (run !== imageRun.current) return;
-        setImage((prev) => prev && { ...prev, status: 'done', results: [] });
-        void notify.toast(t("Couldn't search by image. Please try again."), 'error');
-      },
-    );
+    shrinkImage(file)
+      .then(shoppingListApi.searchByImage)
+      .then(
+        (found) => run === imageRun.current && setImage((prev) => prev && { ...prev, status: 'done', results: found }),
+        (error: unknown) => {
+          if (run !== imageRun.current) return;
+          setImage((prev) => prev && { ...prev, status: 'done', results: [] });
+          // 404/405/501: the backend has no photo search yet.
+          const unavailable = error instanceof ApiError && [404, 405, 501].includes(error.httpStatus ?? 0);
+          void notify.toast(t(unavailable ? 'Search by image is not available yet.' : "Couldn't search by image. Please try again."), 'error');
+        },
+      );
   };
 
   const onAdd = async () => {
@@ -122,7 +129,20 @@ export function AddItemSearch({ listId, productIds, onAdded }: { listId: number;
         {t('Add item to list')}
       </label>
       <div className="flex flex-wrap items-center gap-2.5">
-        <div ref={box} className="relative min-w-[200px] flex-1">
+        <div
+          ref={box}
+          // A photo can also be dropped on, or pasted into, the search box.
+          onDragOver={(event) => {
+            if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+          }}
+          onDrop={(event) => {
+            const file = event.dataTransfer.files[0];
+            if (!file) return;
+            event.preventDefault();
+            onImage(file);
+          }}
+          className="relative min-w-[200px] flex-1"
+        >
           <input
             id="add-item-search"
             type="text"
@@ -134,6 +154,12 @@ export function AddItemSearch({ listId, productIds, onAdded }: { listId: number;
             onChange={(event) => onType(event.target.value)}
             onFocus={() => setOpen(results !== null || image !== null)}
             onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
+            onPaste={(event) => {
+              const file = Array.from(event.clipboardData.files).find((item) => item.type.startsWith('image/'));
+              if (!file) return;
+              event.preventDefault();
+              onImage(file);
+            }}
             placeholder={t('Search product to add...')}
             className="h-[38px] w-full rounded-[5px] border border-[#ced4da] bg-white py-1.5 pr-[72px] pl-2 text-base text-[#495057] focus:border-brand-focus focus:outline-none"
           />
@@ -146,7 +172,7 @@ export function AddItemSearch({ listId, productIds, onAdded }: { listId: number;
           <button
             type="button"
             onClick={() => fileInput.current?.click()}
-            title={t('Search by image')}
+            title={t('Search by image (or drop / paste a photo)')}
             aria-label={t('Search by image')}
             className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded p-1 hover:bg-[#f1f1f1]"
           >
