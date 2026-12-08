@@ -42,12 +42,16 @@ export const productApi = {
     return { product, siteUrl: response.app_web_url ?? null };
   },
 
-  /** Variant for one value per attribute; `null` when that combination has no variant of its own. */
+  /**
+   * Best match for the values chosen so far; `null` when nothing matches. The API
+   * can send `id: null` with real details (stock row, images), so that still counts.
+   */
   variant: async (productId: number, selection: { attribute_id: number; attribute_value_id: number }[]) => {
     const response = await api.post<VariantResponse>(ENDPOINTS.product.variant, {
       attribute: selection.map((item) => ({ product_id: productId, ...item })),
     });
-    return response.selected?.id ? response.selected : null;
+    const match = response.selected;
+    return match && (match.id || match.inventory_id || match.sku || match.images?.length) ? match : null;
   },
 
   followStatus: async (storeId: number) => followState(await api.get<FollowResponse>(ENDPOINTS.product.followStatus, { store_id: storeId })),

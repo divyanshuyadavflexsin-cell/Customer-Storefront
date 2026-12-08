@@ -87,6 +87,9 @@ export interface ProductVariant {
   discount_type?: number | null;
   quantity?: number | null;
   status?: number | string | boolean | null;
+  /** The stock row of the match. Present even when `id` is null (a match on some attributes only). */
+  inventory_id?: number | null;
+  sku?: string | null;
   images?: { image_name: string; dir_name?: string | null }[];
 }
 

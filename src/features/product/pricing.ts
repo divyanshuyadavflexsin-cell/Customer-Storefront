@@ -55,7 +55,7 @@ export function attributeGroups(values: ProductAttributeValue[] = []): Attribute
 
 /** Product fields with the chosen variant's non-empty fields on top. */
 export function withVariant(product: ProductDetails, variant: ProductVariant | null): ProductDetails {
-  if (!variant?.id) return product;
+  if (!variant) return product;
   const pick = <K extends keyof ProductVariant>(key: K) => (variant[key] ? variant[key] : undefined);
   return {
     ...product,
