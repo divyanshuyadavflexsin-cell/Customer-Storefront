@@ -221,7 +221,7 @@ function ProductContent({ base }: { base: ProductDetails }) {
       <div className="flex items-center justify-between gap-3">
         <nav aria-label={t('Breadcrumb')} className="min-w-0 max-lg:flex-1">
           <ol className="mb-2.5 flex flex-wrap max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:whitespace-nowrap max-lg:[scrollbar-width:none]">
-            <li className="flex text-[13px] text-[#7b7b7b]">{t('Alll Categories')}</li>
+            <li className="flex text-[13px] text-[#7b7b7b]">{t('All Categories')}</li>
             {product.sub_categories?.map((category) => (
               <li
                 key={category.slug}
