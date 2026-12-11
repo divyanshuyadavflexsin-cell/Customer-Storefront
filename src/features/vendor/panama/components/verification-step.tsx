@@ -49,7 +49,7 @@ export const VerificationStep = memo(function VerificationStep({ saved, query, a
     control,
     handleSubmit,
     getValues,
-    formState: { errors },
+    formState: { errors, isValid },
   } = form;
   const address = useAddressCascade({ form, countryId: PANAMA_ID, fields: ADDRESS, enabled: active });
 
@@ -188,8 +188,8 @@ export const VerificationStep = memo(function VerificationStep({ saved, query, a
         <StepActions
           onPrevious={onPrevious}
           onSave={() => final.save(verificationPayload(getValues(), query.userId))}
-          // Only the documents grey Submit out; a click on it shows (and focuses) any field still wrong.
-          nextDisabled={!final.documentsComplete}
+          // As in Angular, Submit stays greyed out until every field is valid and the documents are uploaded.
+          nextDisabled={!isValid || !final.documentsComplete}
           nextLabel={t('Submit')}
           nextClassName="bg-brand-navy disabled:bg-brand-navy"
           pending={final.pending}
