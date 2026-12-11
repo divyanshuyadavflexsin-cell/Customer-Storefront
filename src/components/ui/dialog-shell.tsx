@@ -31,7 +31,10 @@ export function DialogShell({ open, onClose, label, className, children }: Dialo
     <dialog
       ref={ref}
       aria-label={label}
-      onClose={onClose}
+      onClose={(event) => {
+        // React passes a nested dialog's close up the tree: only react to our own.
+        if (event.target === event.currentTarget) onClose();
+      }}
       onClick={(event) => {
         // The dialog element itself only receives clicks on its backdrop.
         if (event.target === event.currentTarget) onClose();

@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Map, Marker, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
+import { Expand } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CloseButton, Drawer } from '@/components/ui/drawer';
 import { getCurrentPosition } from '@/features/location/geocode';
+import { ExpandedMapDialog } from '@/features/location/components/expanded-map-dialog';
 import { PlaceSearch } from '@/features/location/components/place-search';
 import { useLocationStore } from '@/features/location/store';
 import { useT } from '@/i18n/i18n-provider';
@@ -60,6 +62,7 @@ function PinBody({
   const [result, setResult] = useState<google.maps.GeocoderResult | null>(null);
   const [locating, setLocating] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const reverse = async (point: LatLng) => {
     if (!geocoder) return null;
@@ -93,6 +96,19 @@ function PinBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the geocoder is ready
   }, [geocoder]);
 
+  const searchPlace = async (placeId: string) => {
+    if (!geocoder) return;
+    try {
+      const { results } = await geocoder.geocode({ placeId });
+      const first = results[0];
+      if (!first) return;
+      setPosition(first.geometry.location.toJSON());
+      pick(first);
+    } catch {
+      void notify.toast(t('We could not find that place. Please try another one.'), 'error');
+    }
+  };
+
   const useMyLocation = async () => {
     setLocating(true);
     try {
@@ -124,6 +140,17 @@ function PinBody({
         <Button variant="link" className={blueButton} loading={locating} onClick={useMyLocation} disabled={!geocoder}>
           {t('Use my location')}
         </Button>
+        {/* Angular's zoom_out_map icon: opens the full-screen Map Guide. */}
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          disabled={!geocoder}
+          title={t('Expand map')}
+          aria-label={t('Expand map')}
+          className="mt-3 ml-auto block cursor-pointer text-black/87 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Expand className="size-6" aria-hidden />
+        </button>
         <div className="relative my-2.5 h-px bg-black/10" aria-hidden>
           <span className="absolute top-[-8px] left-[45%] bg-white px-3 text-xs leading-4 text-black/50">{t('or')}</span>
         </div>
@@ -131,21 +158,7 @@ function PinBody({
           {t('Select location via map')}
         </h3>
         <div className="relative z-10 mt-2.5">
-          <PlaceSearch
-            placeholder={t('Type your city or postcode')}
-            onSelect={async (placeId) => {
-              if (!geocoder) return;
-              try {
-                const { results } = await geocoder.geocode({ placeId });
-                const first = results[0];
-                if (!first) return;
-                setPosition(first.geometry.location.toJSON());
-                pick(first);
-              } catch {
-                void notify.toast(t('We could not find that place. Please try another one.'), 'error');
-              }
-            }}
-          />
+          <PlaceSearch placeholder={t('Type your city or postcode')} onSelect={(placeId) => void searchPlace(placeId)} />
         </div>
         <div className="relative mt-2.5 min-h-[240px] flex-1">
           <Map
@@ -180,6 +193,16 @@ function PinBody({
           {t('Save Location')}
         </Button>
       </div>
+      <ExpandedMapDialog
+        open={expanded}
+        onClose={() => setExpanded(false)}
+        position={position}
+        onMove={(point) => void moveTo(point)}
+        onSave={() => void save()}
+        saving={saving}
+        onSearch={(placeId) => void searchPlace(placeId)}
+        searchPlaceholder={t('Type your city or postcode')}
+      />
     </div>
   );
 }

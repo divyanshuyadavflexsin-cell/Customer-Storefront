@@ -57,11 +57,11 @@ export const BusinessStep = memo(function BusinessStep({
   const mobileVerified = useWatch({ control, name: 'mobile_verified' });
   const address = useAddressCascade({ form, countryId: PANAMA_ID, fields: ADDRESS, enabled: active });
 
-  /** Save and Next both post the step; once the server accepted it, Next opens the next step, and so does Save when the step is complete (as in Angular). */
-  const submit = (viaNext: boolean, valid = true) => {
+  /** Save and Next both post the step; only Next opens the next step once the server accepted it. */
+  const submit = (viaNext: boolean) => {
     const payload = businessPayload(getValues(), legalName ?? { legal_name: String(saved?.userBusinessDetails?.business_name ?? '') }, query.userId);
     const complete = isBusinessComplete(payload.businessForm);
-    save.submit(payload, { complete, advance: viaNext || (valid && complete) });
+    save.submit(payload, { complete, advance: viaNext });
   };
 
   return (
@@ -139,7 +139,11 @@ export const BusinessStep = memo(function BusinessStep({
         <StepActions
           onPrevious={onPrevious}
           // Save shows every error, as a submit would, but posts whatever is filled in.
-          onSave={async () => submit(false, await trigger())}
+          onSave={async () => {
+            // Show what's missing, but save either way and stay on this step.
+            await trigger();
+            submit(false);
+          }}
           nextDisabled={!isValid}
           pending={save.isPending}
         />

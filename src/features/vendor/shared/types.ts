@@ -74,6 +74,8 @@ export type VendorDocumentType = 'identity_doc' | 'bank_or_credit' | 'certificat
 export interface VendorDocument {
   id: number;
   filename: string;
+  /** Link to the stored file. */
+  path?: string;
 }
 
 export interface VendorDocuments {

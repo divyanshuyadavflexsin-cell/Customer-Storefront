@@ -109,7 +109,8 @@ export const BusinessStep = memo(function BusinessStep({
           onSave={async () => {
             // Save shows every error, as a submit would, but posts whatever is filled in; a valid form unlocks and opens the next step.
             const valid = await trigger();
-            submit(valid, valid);
+            // Save stays on this step; only Next moves on.
+            submit(false, valid);
           }}
           nextDisabled={!isValid}
           nextClassName={INDIA_NEXT_CLASS}

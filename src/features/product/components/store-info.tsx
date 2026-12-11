@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { ExternalLink } from 'lucide-react';
+import { ChevronDown, ExternalLink } from 'lucide-react';
 import { DialogShell } from '@/components/ui/dialog-shell';
 import { ROUTES } from '@/config/routes';
 import { useSession } from '@/features/auth/session-provider';
@@ -25,8 +25,11 @@ function ListIcon({ src }: { src: string }) {
   );
 }
 
+/** "08:00:00" -> "08:00": the seconds are always :00 and pushed the line past the column width. */
+const shortTime = (value: string) => String(value).replace(/^(\d{1,2}:\d{2}):\d{2}$/, '$1');
+
 function hoursText(hours: OpeningHours | undefined, closed: string) {
-  return hours && hours.status === 'open' ? `${hours.from} - ${hours.to}` : closed;
+  return hours && hours.status === 'open' ? `${shortTime(hours.from)} - ${shortTime(hours.to)}` : closed;
 }
 
 function VendorBox({ storeId, storeName }: { storeId: number; storeName: string }) {
@@ -115,11 +118,17 @@ export function StoreInfo({ product }: { product: ProductDetails }) {
               type="button"
               onClick={() => setHoursOpen((open) => !open)}
               aria-expanded={hoursOpen}
-              className={cn(link, 'inline-flex cursor-pointer flex-wrap items-center gap-1.5 text-left max-sm:flex-nowrap max-sm:text-[14px]')}
+              className={cn(
+                link,
+                'inline-flex max-w-full cursor-pointer flex-nowrap items-center gap-1.5 text-left whitespace-nowrap max-sm:text-[14px] max-[380px]:text-[13px] max-[340px]:gap-1 max-[340px]:text-[12px]',
+              )}
             >
               <strong>{t('Store Operational Time')}:</strong>
-              <span>{hoursText(byDay(today), t('Closed'))}</span>
-              <FaIcon name={hoursOpen ? 'chevronUp' : 'chevronDown'} className="mr-[3px] ml-1 text-[12px]" />
+              {/* Time and arrow stay together on the text's line (the old icon-font chevron sat below the middle). */}
+              <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                {hoursText(byDay(today), t('Closed'))}
+                <ChevronDown aria-hidden strokeWidth={3} className={cn('ml-1 size-3.5 transition-transform', hoursOpen && 'rotate-180')} />
+              </span>
             </button>
             {hoursOpen && (
               <ul className="mt-2 max-w-[320px] rounded-[3px] border border-[#e2e2e2] bg-[#fafafa] px-2.5 py-2">
@@ -166,11 +175,13 @@ export function StoreInfo({ product }: { product: ProductDetails }) {
               &#x2715;
             </button>
           </div>
+          {/* allowFullScreen makes Google draw its expand button (bottom right), as in Angular. */}
           <iframe
             title={t('Store location')}
             src={`https://maps.google.com/maps?q=${mapQuery}&output=embed`}
             className="w-full flex-1 border-0"
             loading="lazy"
+            allowFullScreen
             referrerPolicy="no-referrer-when-downgrade"
           />
           <div className="flex shrink-0 justify-end border-t border-[#e2e2e2] px-4 py-2.5">

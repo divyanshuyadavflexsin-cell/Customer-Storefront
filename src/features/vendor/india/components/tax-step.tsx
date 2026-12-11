@@ -3,6 +3,7 @@
 import { memo, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Collapse } from '@/components/ui/collapse';
 import { INDIA_ID } from '@/features/address/utils';
 import { useT } from '@/i18n/i18n-provider';
 import { type AddressFields, useAddressCascade } from '../../shared/address-options';
@@ -67,7 +68,11 @@ export const TaxStep = memo(function TaxStep({ saved, query, active, onPrevious,
     );
   };
 
-  const submit = (advance: boolean, complete: boolean) => save.submit(taxPayload(getValues(), query.userId), { complete, advance });
+  // The hidden copy follows later edits of the permanent address.
+  const submit = (advance: boolean, complete: boolean) => {
+    if (getValues('mailing_address.mailing_same_as_permanent')) toggleSame(true);
+    save.submit(taxPayload(getValues(), query.userId), { complete, advance });
+  };
 
   const payerErrors = errors[taxPayer] as Record<string, { message?: string } | undefined> | undefined;
   const p = errors.permanent_address;
@@ -206,48 +211,59 @@ export const TaxStep = memo(function TaxStep({ saved, query, active, onPrevious,
           />
         </div>
         <VendorRow>
-          <VendorField className="lg:col-span-2" label={t('Address')} htmlFor="india-tax-mailing-address" error={m?.mailing_address?.message}>
-            <VendorInput
-              id="india-tax-mailing-address"
-              placeholder={t('Enter address')}
-              invalid={Boolean(m?.mailing_address)}
-              {...register('mailing_address.mailing_address')}
+          {/* Ticked: the mailing address is the permanent one, so its fields slide away (values still copied and sent). The P.O. Box isn't copied, so it stays. */}
+          <Collapse open={!same} className="lg:col-span-2">
+            <VendorField label={t('Address')} htmlFor="india-tax-mailing-address" error={m?.mailing_address?.message}>
+              <VendorInput
+                id="india-tax-mailing-address"
+                placeholder={t('Enter address')}
+                invalid={Boolean(m?.mailing_address)}
+                {...register('mailing_address.mailing_address')}
+              />
+            </VendorField>
+          </Collapse>
+          <Collapse open={!same}>
+            <VendorFormSelect
+              control={control}
+              name="mailing_address.mailing_state"
+              id="india-tax-mailing-state"
+              label={t('State')}
+              placeholder={t('Select State')}
+              options={mailing.options.provinces}
+              onValueChange={mailing.onStateChange}
             />
-          </VendorField>
-          <VendorFormSelect
-            control={control}
-            name="mailing_address.mailing_state"
-            id="india-tax-mailing-state"
-            label={t('State')}
-            placeholder={t('Select State')}
-            options={mailing.options.provinces}
-            onValueChange={mailing.onStateChange}
-          />
-          <VendorFormSelect
-            control={control}
-            name="mailing_address.mailing_city"
-            id="india-tax-mailing-district"
-            label={t('District')}
-            placeholder={t('Select District')}
-            options={mailing.options.districts}
-          />
-          <VendorField className="lg:col-span-2" label={t('Neighborhood')} htmlFor="india-tax-mailing-neighborhood" error={m?.mailing_neighborhood?.message}>
-            <VendorInput
-              id="india-tax-mailing-neighborhood"
-              placeholder={t('neighborhood')}
-              invalid={Boolean(m?.mailing_neighborhood)}
-              {...register('mailing_address.mailing_neighborhood')}
+          </Collapse>
+          <Collapse open={!same}>
+            <VendorFormSelect
+              control={control}
+              name="mailing_address.mailing_city"
+              id="india-tax-mailing-district"
+              label={t('District')}
+              placeholder={t('Select District')}
+              options={mailing.options.districts}
             />
-          </VendorField>
-          <VendorField label={t('PIN code')} htmlFor="india-tax-mailing-pincode" error={m?.mailing_pincode?.message}>
-            <VendorInput
-              id="india-tax-mailing-pincode"
-              maxLength={10}
-              placeholder={t('PIN code')}
-              invalid={Boolean(m?.mailing_pincode)}
-              {...register('mailing_address.mailing_pincode')}
-            />
-          </VendorField>
+          </Collapse>
+          <Collapse open={!same}>
+            <VendorField className="lg:col-span-2" label={t('Neighborhood')} htmlFor="india-tax-mailing-neighborhood" error={m?.mailing_neighborhood?.message}>
+              <VendorInput
+                id="india-tax-mailing-neighborhood"
+                placeholder={t('neighborhood')}
+                invalid={Boolean(m?.mailing_neighborhood)}
+                {...register('mailing_address.mailing_neighborhood')}
+              />
+            </VendorField>
+          </Collapse>
+          <Collapse open={!same}>
+            <VendorField label={t('PIN code')} htmlFor="india-tax-mailing-pincode" error={m?.mailing_pincode?.message}>
+              <VendorInput
+                id="india-tax-mailing-pincode"
+                maxLength={10}
+                placeholder={t('PIN code')}
+                invalid={Boolean(m?.mailing_pincode)}
+                {...register('mailing_address.mailing_pincode')}
+              />
+            </VendorField>
+          </Collapse>
           <VendorField label={t('P.O. Box (Optional)')} htmlFor="india-tax-po-box">
             <VendorInput id="india-tax-po-box" placeholder={t('P.O Box')} {...register('mailing_address.po_box')} />
           </VendorField>
@@ -256,7 +272,8 @@ export const TaxStep = memo(function TaxStep({ saved, query, active, onPrevious,
           onPrevious={onPrevious}
           onSave={async () => {
             const valid = await trigger();
-            submit(valid, valid);
+            // Save stays on this step; only Next moves on.
+            submit(false, valid);
           }}
           nextDisabled={!isValid}
           nextClassName={INDIA_NEXT_CLASS}

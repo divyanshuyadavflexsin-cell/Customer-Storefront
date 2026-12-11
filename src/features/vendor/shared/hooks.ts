@@ -12,7 +12,7 @@ import { finalSubmitPayload, type StepFormKeys } from '../schema';
 import { vendorApi } from './api';
 import { readVendorIdentity } from './href';
 import { hasAllDocuments } from './verification';
-import type { Marketplace, RegisterResponse, VendorDetails, VendorDocumentType, VendorQuery } from './types';
+import type { Marketplace, RegisterResponse, VendorDetails, VendorDocuments, VendorDocumentType, VendorQuery } from './types';
 
 const vendorKeys = {
   details: (email: string) => ['vendor-details', email] as const,
@@ -162,16 +162,25 @@ export function useVendorDocuments(userId: string | null, enabled = true) {
   });
 }
 
+/** Reloads the document list; returned so a mutation stays pending until the new list is in (no stale duplicate check). */
 function useInvalidateDocuments(userId: string | null) {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: vendorKeys.documents(userId) });
 }
 
+/** Uploads a file, then reloads the list; resolves with the documents the upload added. */
 export function useUploadVendorDocument(userId: string | null) {
-  const onSuccess = useInvalidateDocuments(userId);
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ type, file }: { type: VendorDocumentType; file: File }) => vendorApi.uploadDocument({ userId, type, file }),
-    onSuccess,
+    mutationFn: async ({ type, file }: { type: VendorDocumentType; file: File }) => {
+      const queryKey = vendorKeys.documents(userId);
+      const listed = () => queryClient.getQueryData<VendorDocuments>(queryKey)?.documents[type] ?? [];
+      const before = new Set(listed().map((document) => document.id));
+      const response = await vendorApi.uploadDocument({ userId, type, file });
+      // Stay pending until the new list is in, so the duplicate check never sees a stale one.
+      await queryClient.invalidateQueries({ queryKey });
+      return { ...response, added: listed().filter((document) => !before.has(document.id)) };
+    },
   });
 }
 

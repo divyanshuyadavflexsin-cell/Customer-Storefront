@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { APIProvider, Map, Marker, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import { useQueryClient } from '@tanstack/react-query';
-import { MapPin } from 'lucide-react';
+import { Expand, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { env } from '@/config/env';
 import { useI18n } from '@/i18n/i18n-provider';
 import { notify } from '@/lib/notify';
 import { getCurrentPosition, toUserLocation } from '../geocode';
 import { useLocationStore, type UserLocation } from '../store';
+import { ExpandedMapDialog } from './expanded-map-dialog';
 import { PlaceSearch } from './place-search';
 
 const MAP_ZOOM = 14;
@@ -41,6 +42,7 @@ function PickerBody({ onDone }: { onDone: () => void }) {
   const geocoder = useMemo(() => (geocoding ? new geocoding.Geocoder() : null), [geocoding]);
   const [draft, setDraft] = useState<UserLocation>(saved);
   const [locating, setLocating] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const save = (location: UserLocation) => {
     setLocation(location);
@@ -114,6 +116,17 @@ function PickerBody({ onDone }: { onDone: () => void }) {
         <Button variant="link" className={blueButton} loading={locating} onClick={useMyLocation} disabled={!geocoder}>
           {t('Use my location')}
         </Button>
+        {/* Angular's zoom_out_map icon: opens the full-screen Map Guide. */}
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          disabled={!geocoder}
+          title={t('Expand map')}
+          aria-label={t('Expand map')}
+          className="mt-3 ml-auto block cursor-pointer text-black/87 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Expand className="size-6" aria-hidden />
+        </button>
 
         <p className="text-sm text-black/87" aria-hidden>
           {t('or')}
@@ -165,6 +178,17 @@ function PickerBody({ onDone }: { onDone: () => void }) {
           {t('Save Location')}
         </Button>
       </div>
+      <ExpandedMapDialog
+        open={expanded}
+        onClose={() => setExpanded(false)}
+        position={{ lat: draft.lat, lng: draft.lng }}
+        onMove={(point) => void moveTo(point)}
+        onSave={() => void onSave()}
+        saving={resolving}
+        zoom={MAP_ZOOM}
+        onSearch={(placeId) => void track(resolve({ placeId }))}
+        searchPlaceholder={t('Type your city or pincode')}
+      />
     </div>
   );
 }

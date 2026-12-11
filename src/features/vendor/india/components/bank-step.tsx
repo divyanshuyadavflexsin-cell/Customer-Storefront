@@ -115,7 +115,8 @@ export const BankStep = memo(function BankStep({ saved, query, active, onPreviou
           onPrevious={onPrevious}
           onSave={async () => {
             const valid = await trigger();
-            submit(valid, valid);
+            // Save stays on this step; only Next moves on.
+            submit(false, valid);
           }}
           nextDisabled={!isValid}
           nextClassName={INDIA_NEXT_CLASS}

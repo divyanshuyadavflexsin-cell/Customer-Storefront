@@ -36,13 +36,13 @@ export const BankStep = memo(function BankStep({ saved, query, active, onPreviou
     defaultValues,
   });
 
-  /** Like the business step: Next opens the next step once saved, and so does Save when the step is complete. */
-  const submit = (viaNext: boolean, valid = true) => {
+  /** Like the business step: Save stays on this step; only Next opens the next one once saved. */
+  const submit = (viaNext: boolean) => {
     const values = getValues();
     // Nothing is saved while the account numbers differ, not even via Save.
     if (values.account_number !== values.confirm_account_number) return;
     const complete = isBankComplete(values);
-    save.submit(bankPayload(values, query.userId), { complete, advance: viaNext || (valid && complete) });
+    save.submit(bankPayload(values, query.userId), { complete, advance: viaNext });
   };
 
   return (
@@ -95,7 +95,16 @@ export const BankStep = memo(function BankStep({ saved, query, active, onPreviou
             />
           </VendorField>
         </VendorRow>
-        <StepActions onPrevious={onPrevious} onSave={async () => submit(false, await trigger())} nextDisabled={!isValid} pending={save.isPending} />
+        <StepActions
+          onPrevious={onPrevious}
+          onSave={async () => {
+            // Show what's missing, but save either way and stay on this step.
+            await trigger();
+            submit(false);
+          }}
+          nextDisabled={!isValid}
+          pending={save.isPending}
+        />
       </form>
     </VendorCard>
   );

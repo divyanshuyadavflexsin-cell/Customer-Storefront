@@ -3,6 +3,7 @@
 import { memo, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Collapse } from '@/components/ui/collapse';
 import { PANAMA_ID } from '@/features/address/utils';
 import { useI18n } from '@/i18n/i18n-provider';
 import { notify } from '@/lib/notify';
@@ -110,7 +111,11 @@ export const TaxStep = memo(function TaxStep({ saved, query, active, onPrevious,
     );
   };
 
-  const submit = (advance: boolean) => save.submit(taxPayload(getValues(), query.userId), { advance });
+  // The hidden copy follows later edits of the permanent address.
+  const submit = (advance: boolean) => {
+    if (getValues('mailing_address.mailing_same_as_permanent')) toggleSame(true);
+    save.submit(taxPayload(getValues(), query.userId), { advance });
+  };
 
   const payerErrors = errors[taxPayer] as Record<string, { message?: string } | undefined> | undefined;
   const p = errors.permanent_address;
@@ -246,88 +251,91 @@ export const TaxStep = memo(function TaxStep({ saved, query, active, onPrevious,
           </div>
         </div>
 
-        <VendorRow>
-          <VendorFormSelect
-            control={control}
-            name="mailing_address.mailing_state"
-            id="tax-mailing-state"
-            label={t('Province')}
-            placeholder={t('Select Province')}
-            options={mailing.options.provinces}
-            onValueChange={mailing.onStateChange}
-          />
-          <VendorFormSelect
-            control={control}
-            name="mailing_address.mailing_district"
-            id="tax-mailing-district"
-            label={t('Districts')}
-            placeholder={t('Select District')}
-            options={mailing.options.districts}
-            onValueChange={mailing.onDistrictChange}
-          />
-          <VendorFormSelect
-            control={control}
-            name="mailing_address.mailing_township"
-            id="tax-mailing-township"
-            spacing="none"
-            label={t('Township')}
-            placeholder={t('Select Township')}
-            options={mailing.options.townships}
-          />
-          <VendorField label={t('Neighborhood')} htmlFor="tax-mailing-neighborhood" error={m?.mailing_neighborhood?.message}>
-            <VendorInput
-              id="tax-mailing-neighborhood"
-              placeholder={t('Neighborhood')}
-              invalid={Boolean(m?.mailing_neighborhood)}
-              {...register('mailing_address.mailing_neighborhood')}
+        {/* Ticked: the mailing address is the permanent one, so its fields slide away (values still copied and sent). */}
+        <Collapse open={!same}>
+          <VendorRow>
+            <VendorFormSelect
+              control={control}
+              name="mailing_address.mailing_state"
+              id="tax-mailing-state"
+              label={t('Province')}
+              placeholder={t('Select Province')}
+              options={mailing.options.provinces}
+              onValueChange={mailing.onStateChange}
             />
-          </VendorField>
-          {layout.showStreet && (
-            <>
-              <VendorField className="lg:col-span-2" label={t('Street or avenue')} htmlFor="tax-mailing-street" error={m?.mailing_street?.message}>
-                <div className="relative">
+            <VendorFormSelect
+              control={control}
+              name="mailing_address.mailing_district"
+              id="tax-mailing-district"
+              label={t('Districts')}
+              placeholder={t('Select District')}
+              options={mailing.options.districts}
+              onValueChange={mailing.onDistrictChange}
+            />
+            <VendorFormSelect
+              control={control}
+              name="mailing_address.mailing_township"
+              id="tax-mailing-township"
+              spacing="none"
+              label={t('Township')}
+              placeholder={t('Select Township')}
+              options={mailing.options.townships}
+            />
+            <VendorField label={t('Neighborhood')} htmlFor="tax-mailing-neighborhood" error={m?.mailing_neighborhood?.message}>
+              <VendorInput
+                id="tax-mailing-neighborhood"
+                placeholder={t('Neighborhood')}
+                invalid={Boolean(m?.mailing_neighborhood)}
+                {...register('mailing_address.mailing_neighborhood')}
+              />
+            </VendorField>
+            {layout.showStreet && (
+              <>
+                <VendorField className="lg:col-span-2" label={t('Street or avenue')} htmlFor="tax-mailing-street" error={m?.mailing_street?.message}>
+                  <div className="relative">
+                    <VendorInput
+                      id="tax-mailing-street"
+                      placeholder={t('Street or avenue')}
+                      invalid={Boolean(m?.mailing_street)}
+                      {...register('mailing_address.mailing_street')}
+                    />
+                    <LocationPin
+                      onOpen={() => {
+                        if (!same) return true;
+                        void notify.toast(t('Cannot modify location when same as permanent address'), 'error');
+                        return false;
+                      }}
+                      pin={mailing.pin}
+                    />
+                  </div>
+                </VendorField>
+                <VendorField
+                  className="lg:col-span-2"
+                  label={t('Name of Building, Floor, Office No., Apt. No., House No., etc.')}
+                  htmlFor="tax-mailing-address"
+                  error={m?.mailing_address?.message}
+                >
                   <VendorInput
-                    id="tax-mailing-street"
-                    placeholder={t('Street or avenue')}
-                    invalid={Boolean(m?.mailing_street)}
-                    {...register('mailing_address.mailing_street')}
+                    id="tax-mailing-address"
+                    placeholder={t('Name of Building, Floor, Office No., Apt. No., House No., etc.')}
+                    invalid={Boolean(m?.mailing_address)}
+                    {...register('mailing_address.mailing_address')}
                   />
-                  <LocationPin
-                    onOpen={() => {
-                      if (!same) return true;
-                      void notify.toast(t('Cannot modify location when same as permanent address'), 'error');
-                      return false;
-                    }}
-                    pin={mailing.pin}
-                  />
-                </div>
-              </VendorField>
-              <VendorField
-                className="lg:col-span-2"
-                label={t('Name of Building, Floor, Office No., Apt. No., House No., etc.')}
-                htmlFor="tax-mailing-address"
-                error={m?.mailing_address?.message}
-              >
-                <VendorInput
-                  id="tax-mailing-address"
-                  placeholder={t('Name of Building, Floor, Office No., Apt. No., House No., etc.')}
-                  invalid={Boolean(m?.mailing_address)}
-                  {...register('mailing_address.mailing_address')}
-                />
-              </VendorField>
-            </>
-          )}
-          {layout.showPoBox && (
-            <>
-              <VendorField label={t('P.O. Box')} htmlFor="tax-po-box" error={m?.po_box?.message}>
-                <VendorInput id="tax-po-box" type="number" placeholder={t('P.O. Box')} invalid={Boolean(m?.po_box)} {...register('mailing_address.po_box')} />
-              </VendorField>
-              <VendorField label={t('Region')} htmlFor="tax-region" error={m?.region?.message}>
-                <VendorInput id="tax-region" placeholder={t('Region')} invalid={Boolean(m?.region)} {...register('mailing_address.region')} />
-              </VendorField>
-            </>
-          )}
-        </VendorRow>
+                </VendorField>
+              </>
+            )}
+            {layout.showPoBox && (
+              <>
+                <VendorField label={t('P.O. Box')} htmlFor="tax-po-box" error={m?.po_box?.message}>
+                  <VendorInput id="tax-po-box" type="number" placeholder={t('P.O. Box')} invalid={Boolean(m?.po_box)} {...register('mailing_address.po_box')} />
+                </VendorField>
+                <VendorField label={t('Region')} htmlFor="tax-region" error={m?.region?.message}>
+                  <VendorInput id="tax-region" placeholder={t('Region')} invalid={Boolean(m?.region)} {...register('mailing_address.region')} />
+                </VendorField>
+              </>
+            )}
+          </VendorRow>
+        </Collapse>
         <StepActions onPrevious={onPrevious} onSave={() => submit(false)} nextDisabled={!isValid} pending={save.isPending} />
       </form>
     </VendorCard>
